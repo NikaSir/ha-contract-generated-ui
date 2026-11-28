@@ -118,3 +118,9 @@ separately.
 ## License
 
 MIT.
+
+### Import the House inventory
+
+Press **Load House inventory** in the integration's entities. Open the link
+in the Home Assistant notification and choose **Configure** in NikaS House.
+NikaS House 0.1.5-beta005 provides the file picker, preview and apply action.

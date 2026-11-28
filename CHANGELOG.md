@@ -12,6 +12,10 @@
 - Extend both snapshot schema copies with the optional parent relation. Update snapshot producers and validators together; older strict validators do not accept this new optional field.
 - Add regression coverage for child topology, inherited and overridden areas, missing parents, deterministic snapshots, and legacy HA registries.
 
+## 0.42.3 — 2026-11-28
+
+- Добавлена кнопка «Загрузить инвентарь „Дом“» со ссылкой на настройки NikaS House.
+
 ## 0.42.2 — 2026-09-27
 
 - Group monitored entities by Home Assistant entity and device labels in a

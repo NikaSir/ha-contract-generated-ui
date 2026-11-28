@@ -16,6 +16,9 @@
       },
       "download_registry_snapshot": {
         "name": "Скачать снимок реестра"
+      },
+      "open_house_inventory": {
+        "name": "Загрузить инвентарь «Дом»"
       }
     },
     "sensor": {

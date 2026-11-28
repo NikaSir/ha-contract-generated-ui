@@ -93,7 +93,7 @@ def test_registers_owned_route_even_without_entity_availability_states() -> None
         "title": "Доступность устройств",
         "parent_route": "/home/overview",
         "default_path": "/dashboard-device-availability",
-        "integration_version": "0.42.2",
+        "integration_version": "0.42.3",
     }
     assert hass.data[module.DOMAIN][module.DEVICE_AVAILABILITY_PANEL_PATH] == (
         "dashboard-device-availability"

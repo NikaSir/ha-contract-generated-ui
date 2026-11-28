@@ -16,6 +16,9 @@
       },
       "download_registry_snapshot": {
         "name": "Download registry snapshot"
+      },
+      "open_house_inventory": {
+        "name": "Load House inventory"
       }
     },
     "sensor": {

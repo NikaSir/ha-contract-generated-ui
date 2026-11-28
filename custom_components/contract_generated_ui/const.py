@@ -4,7 +4,7 @@ from datetime import timedelta
 
 DOMAIN = "contract_generated_ui"
 NAME = "NikaS Contract Generated UI"
-INTEGRATION_VERSION = "0.42.2"
+INTEGRATION_VERSION = "0.42.3"
 
 FRONTEND_DIRECTORY = "frontend"
 FRONTEND_STATIC_PATH = f"/{DOMAIN}/frontend"

@@ -21,7 +21,7 @@ def test_beta007_version_and_loading_key():
     panel = (PACKAGE / "frontend/device-availability-panel.js").read_text()
     assert 'UI_VERSION = "1.0.0-beta007"' in panel
     assert constants()["DEVICE_AVAILABILITY_PANEL_BUILD"] == "b007"
-    assert constants()["INTEGRATION_VERSION"] == "0.42.2"
+    assert constants()["INTEGRATION_VERSION"] == "0.42.3"
 
 
 def test_validation_attribute_keeps_its_public_name():

@@ -28,6 +28,7 @@ async def async_setup_entry(
         [
             ContractGeneratedUICaptureSnapshotButton(entry),
             ContractGeneratedUIDownloadSnapshotButton(entry),
+            ContractGeneratedUIHouseInventoryButton(entry),
         ]
     )
 
@@ -115,4 +116,31 @@ class ContractGeneratedUIDownloadSnapshotButton(ButtonEntity):
             ),
             title="Contract Generated UI · снимок реестра",
             notification_id="contract_generated_ui_registry_snapshot_download",
+        )
+
+
+class ContractGeneratedUIHouseInventoryButton(ButtonEntity):
+    """Open the House integration settings through a notification."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_has_entity_name = True
+    _attr_icon = "mdi:file-upload-outline"
+    _attr_translation_key = "open_house_inventory"
+
+    def __init__(self, entry: ConfigEntry[ContractGeneratedUICoordinator]) -> None:
+        self._attr_unique_id = f"{entry.entry_id}_open_house_inventory"
+
+    async def async_press(self) -> None:
+        """Point the user to the owner of the private inventory."""
+        if not self.hass.config_entries.async_entries("nikas_house"):
+            raise HomeAssistantError("Интеграция NikaS House не установлена.")
+        async_create_notification(
+            self.hass,
+            (
+                "[Открыть NikaS House](/config/integrations/integration/nikas_house)\n\n"
+                "Нажмите «Настроить», выберите файл инвентаря и подтвердите изменения. "
+                "Для загрузки нужна версия NikaS House 0.1.5-beta005 или новее."
+            ),
+            title="Инвентарь панели «Дом»",
+            notification_id="contract_generated_ui_house_inventory",
         )
