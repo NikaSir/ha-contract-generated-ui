@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "NikaSir/vless-gateway",
-  "source_revision": "aa4a0a9f04d084043cabe7b5d0aef3157ca39940",
+  "source_revision": "cffc67fe792f3bde8f024ec683cf4a9f956e81f9",
   "kind": "service",
   "artifacts": [],
   "standards": {
@@ -16,41 +16,63 @@
     "github_releases": false,
     "automatic_tags": false
   },
+  "existing_required_checks": [
+    "validate",
+    "gateway"
+  ],
   "observed_workflow_paths": [
+    ".github/workflows/gateway-checks.yml",
     ".github/workflows/repository-checks.yml"
   ],
   "evidence": [
     {
       "requirement": "data_quality",
       "status": "pending",
-      "paths": [],
-      "note": "No complete acceptance evidence for the pinned production runtime is recorded. Existing tests are inventory only."
+      "paths": [
+        "internal/controller/service_test.go",
+        "scripts/check_contracts.py"
+      ],
+      "note": "Repository tests and API contract checks provide source-level evidence. Bench and inline telemetry acceptance remain pending."
     },
     {
       "requirement": "command_safety",
       "status": "pending",
-      "paths": [],
-      "note": "No complete acceptance evidence for the pinned production runtime is recorded. Existing tests are inventory only."
+      "paths": [
+        "internal/control/server_test.go",
+        "tests/install/test_preflight.sh"
+      ],
+      "note": "The gateway workflow exercises root-only local socket behavior and installer preflight. Physical authorization and rollback acceptance remain pending."
     },
     {
       "requirement": "lifecycle",
       "status": "pending",
-      "paths": [],
-      "note": "No complete acceptance evidence for the pinned production runtime is recorded. Existing tests are inventory only."
+      "paths": [
+        "tests/openwrt/test_live_fail_open.sh",
+        "tests/install/test_backup_restore.sh"
+      ],
+      "note": "CI exercises fail-open behavior on an isolated runner and backup/restore on fixtures. NanoPi and FriendlyWrt acceptance remain pending."
     },
     {
       "requirement": "repository_checks",
       "status": "pending",
       "paths": [
-        ".github/workflows/repository-checks.yml"
+        ".github/workflows/repository-checks.yml",
+        ".github/workflows/gateway-checks.yml",
+        "VERSION",
+        "Makefile",
+        "tests/openwrt/test_live_fail_open.sh",
+        "tests/install/test_backup_restore.sh",
+        "tests/package/check_archive.sh"
       ],
-      "note": "Existing workflow/test paths are observed inventory, not proof of production coverage or runtime acceptance. Remote required checks have not been captured in this profile."
+      "note": "VERSION 1.0.0-beta001. The gateway workflow covers Go, contract, installer, recovery and deterministic ARM64 archive checks. Package version comes from VERSION after PR #7. The workflow uploads an Actions artifact. The release policy requires bench acceptance and owner approval before a release tag, with no tag or GitHub Release published at inspection. GitHub run evidence at cffc67fe792f3bde8f024ec683cf4a9f956e81f9: https://github.com/NikaSir/vless-gateway/actions/runs/48005899805, https://github.com/NikaSir/vless-gateway/actions/runs/48005899811. Runtime or device acceptance remains pending."
     },
     {
       "requirement": "device_acceptance",
       "status": "pending",
-      "paths": [],
-      "note": "No complete acceptance on the running user Home Assistant, iPhone, or target gateway hardware is recorded for this pinned revision."
+      "paths": [
+        "docs/ACCEPTANCE.md"
+      ],
+      "note": "The acceptance document specifies bench, inline and policy gates. No completed physical-device record is present at this revision."
     }
   ],
   "findings": []

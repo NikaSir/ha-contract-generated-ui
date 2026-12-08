@@ -3,7 +3,43 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED = {'ha-nikas-rooms': {'sha': 'ed3f7e50b2c9756fddd9f2a79dc14f82f09e8fdc', 'id': 'A40', 'pr': 7}, 'ha-keenetic-hero-4g': {'sha': '40668e90b71484baba2dd2279aa1281e2be3cd8c', 'id': 'A41', 'pr': 95}, 'ha-s8-omni': {'sha': '0780c62f793f95bd941d4b377dfcf2724168342e', 'id': 'A42', 'pr': 133}, 'ha-starline-telemetry': {'sha': 'ecbe026ba7e785265c3d2a746e97d529998443d8', 'id': 'A43', 'pr': 59}, 'ha-vless-gateway': {'sha': '532d45fecd5cd7622be875437da02ff6060252f8', 'id': 'A44', 'pr': 23}, 'ha-zont': {'sha': '9ca0f4eb6b4a9c8ab7e128ed75560e48c38e19e3', 'id': 'A45', 'pr': 33}, 'ha-lider-voltage-control': {'sha': '03dcc945f22f2d8506d1db857706748198566e88', 'id': 'A46', 'pr': 45}}
+EXPECTED = {
+    "ha-nikas-rooms": {
+        "sha": "a48263ab1c0f086d0d52d0dbaa149fa400b98f46",
+        "id": "A40",
+        "pr": 7,
+    },
+    "ha-keenetic-hero-4g": {
+        "sha": "c6531f7e9725d1c3fe9d155165ab582e7ec4456e",
+        "id": "A41",
+        "pr": 95,
+    },
+    "ha-s8-omni": {
+        "sha": "61801a9ff5052b3063c645fa55dd083a4d507910",
+        "id": "A42",
+        "pr": 133,
+    },
+    "ha-starline-telemetry": {
+        "sha": "04e3d93470f336b354511a9e897c8590a8f1e597",
+        "id": "A43",
+        "pr": 59,
+    },
+    "ha-vless-gateway": {
+        "sha": "2195a32a13b85316bf726bb4cf296663f0f24f19",
+        "id": "A44",
+        "pr": 23,
+    },
+    "ha-zont": {
+        "sha": "e6541e4190662928a5252baba43f7caa5ae3c967",
+        "id": "A45",
+        "pr": 33,
+    },
+    "ha-lider-voltage-control": {
+        "sha": "67a283584837cdc8bebaa6aa5e0fd09cc9846972",
+        "id": "A46",
+        "pr": 45,
+    },
+}
 
 @pytest.mark.parametrize('repo', EXPECTED)
 def test_standard_governance_reconciliation_preserves_acceptance_boundary(repo):
@@ -21,5 +57,5 @@ def test_standard_governance_reconciliation_preserves_acceptance_boundary(repo):
     assert evidence['device_acceptance']['paths'] == []
     if repo == 'ha-s8-omni':
         artifact = profile['artifacts'][0]
-        assert artifact['ui_version'] == 'v1.0.8'
-        assert all(b['expected'] == 'v1.0.8' for b in artifact['bindings'] if b['role'] in ('ui_version', 'cache_key'))
+        assert artifact['ui_version'] == 'v1.0.14'
+        assert all(b['expected'] == artifact['ui_version'] for b in artifact['bindings'] if b['role'] in ('ui_version', 'cache_key'))

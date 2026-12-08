@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "NikaSir/ha-hikvision-next",
-  "source_revision": "8fc9b51d360c16112350fc12e4195d7ef2bf29df",
+  "source_revision": "14843d96f51d8e2bedccb3cda32c21b1a1613e63",
   "kind": "ha_integration",
   "artifacts": [],
   "domain": "hikvision_next",
@@ -18,6 +18,10 @@
     "github_releases": false,
     "automatic_tags": false
   },
+  "existing_required_checks": [
+    "HACS Action",
+    "validate"
+  ],
   "observed_workflow_paths": [
     ".github/workflows/hacs.yml",
     ".github/workflows/testing.yml"
@@ -71,9 +75,11 @@
         "tests/test_switch.py",
         "requirements.test.txt",
         "tests/test_runtime_dependencies.py",
-        "tests/test_sensor_entity_ids.py"
+        "tests/test_sensor_entity_ids.py",
+        "tests/test_migration.py",
+        "hacs.json"
       ],
-      "note": "Merged PR #4 makes validate an always-running, fail-closed aggregate of repository-checks (pytest) and hassfest in testing.yml. The old standalone Hassfest workflow is removed to keep validate unique; HACS Action remains independently required. Pytest now runs on pushes, PRs, the preserved daily schedule and manual dispatch. The dependency-free regression executes the actual gate and rejects unsuccessful or incomplete results. PR CI passed with 108 tests passed and 1 skipped. Existing A02/A13/A14 coverage remains present; CI is not promoted to production-runtime or device acceptance. Dependency maintenance PR #9 preserves Python 3.12 and adds a required Python 3.14/current Home Assistant matrix leg with compatible coverage and camera test dependencies; its source-filtering regression uses deterministic DNS without weakening rejection assertions. PR #10 updates runtime/test xmltodict to 1.0.4 and integration version to 1.1.8, with an executable installed-dependency/manifest parity check. Both matrix legs, Hassfest and HACS pass; device acceptance remains pending. PR #11 normalizes suggested alarm-server and storage sensor entity IDs before registration, removing the HA 2027.2 deprecation while preserving original unique IDs. Integration 1.1.9 includes regression coverage for valid IDs before registration and pre-existing renamed/user-disabled registry entries across setup/unload/setup. Physical-device acceptance remains pending."
+      "note": "Merged PR #4 makes validate an always-running, fail-closed aggregate of repository-checks (pytest) and hassfest in testing.yml. The old standalone Hassfest workflow is removed to keep validate unique; HACS Action remains independently required. Pytest now runs on pushes, PRs, the preserved daily schedule and manual dispatch. The dependency-free regression executes the actual gate and rejects unsuccessful or incomplete results. PR CI passed with 108 tests passed and 1 skipped. Existing A02/A13/A14 coverage remains present; CI is not promoted to production-runtime or device acceptance. Dependency maintenance PR #9 preserves Python 3.12 and adds a required Python 3.14/current Home Assistant matrix leg with compatible coverage and camera test dependencies; its source-filtering regression uses deterministic DNS without weakening rejection assertions. PR #10 updates runtime/test xmltodict to 1.0.4 and integration version to 1.1.8, with an executable installed-dependency/manifest parity check. Both matrix legs, Hassfest and HACS pass; device acceptance remains pending. PR #11 normalizes suggested alarm-server and storage sensor entity IDs before registration, removing the HA 2027.2 deprecation while preserving original unique IDs. Integration 1.1.9 includes regression coverage for valid IDs before registration and pre-existing renamed/user-disabled registry entries across setup/unload/setup. Physical-device acceptance remains pending. Integration 1.1.9. HACS declares Home Assistant 2024.11.0 as its compatibility floor. PR #23 adds V1 to V3 and legacy identifier migration regression coverage. The current matrix tests Python 3.12 and 3.14 and exercises the manifest xmltodict minimum alongside the test pin. The exact revision passed both CI and HACS Action. GitHub run evidence at 14843d96f51d8e2bedccb3cda32c21b1a1613e63: https://github.com/NikaSir/ha-hikvision-next/actions/runs/48005899932, https://github.com/NikaSir/ha-hikvision-next/actions/runs/48005899857. Runtime or device acceptance remains pending."
     },
     {
       "requirement": "device_acceptance",

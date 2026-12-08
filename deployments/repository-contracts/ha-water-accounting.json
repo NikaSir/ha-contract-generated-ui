@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "repository": "NikaSir/ha-water-accounting",
-  "source_revision": "889c22f44ce56559eede919099340c48ead1c386",
+  "source_revision": "99af9314d8b952e8c513fe9af5597f88e52579cf",
   "kind": "ha_integration",
   "artifacts": [
     {
       "id": "panel",
       "path": "custom_components/water_accounting/frontend/water-accounting-panel.js",
-      "ui_version": "0.1.6",
+      "ui_version": "0.3.0-beta005",
       "bindings": [
         {
           "role": "entrypoint",
@@ -20,13 +20,13 @@
           "role": "ui_version",
           "path": "custom_components/water_accounting/frontend/water-accounting-panel.js",
           "pattern": "(?m)^\\s*uiVersion\\s*:\\s*[\\\"\\x27](?P<value>[^\\\"\\x27\\r\\n]+)[\\\"\\x27]",
-          "expected": "0.1.6"
+          "expected": "0.3.0-beta005"
         },
         {
           "role": "cache_key",
           "path": "custom_components/water_accounting/const.py",
           "pattern": "(?m)^\\s*(?:const\\s+)?UI_VERSION\\s*=\\s*[\\\"\\x27](?P<value>[^\\\"\\x27\\r\\n]+)[\\\"\\x27]",
-          "expected": "0.1.6"
+          "expected": "0.3.0-beta005"
         }
       ],
       "registration_evidence_paths": [
@@ -53,6 +53,11 @@
     "github_releases": false,
     "automatic_tags": false
   },
+  "existing_required_checks": [
+    "validate",
+    "hacs",
+    "hassfest"
+  ],
   "observed_workflow_paths": [
     ".github/workflows/integration-validation.yml",
     ".github/workflows/repository-checks.yml"
@@ -88,9 +93,10 @@
         "tests/water_ui_v22_harness.mjs",
         "scripts/check_nikas_ui_standard.py",
         "scripts/check-panel.mjs",
-        "tests/header_parent_navigation.mjs"
+        "tests/header_parent_navigation.mjs",
+        "docs/RELEASES.md"
       ],
-      "note": "Merged PR #6 removes the obsolete HACS topics exemption after 9 repository topics were verified. The existing required contexts remain validate + hacs + hassfest; HACS now runs full publication validation. The dependency-free regression protects the HACS action inputs. PR CI passed, including 15 Python tests, 29 statistics scenarios and production UI checks. Repository checks remain separate from live Recorder/Home Assistant/device acceptance. PR #7 implements Navigation Contract 1.3: main title opens /home/overview; internal pages use their own immediate parent. Query, storage, source hand-off, referrer and browser history cannot override title navigation. Repository validation is separate from live Home Assistant/device acceptance, which remains pending."
+      "note": "Required checks `validate`, `hacs`, `hassfest` passed on the pinned main revision: Integration validation (https://github.com/NikaSir/ha-water-accounting/actions/runs/48156867549) and Repository checks (https://github.com/NikaSir/ha-water-accounting/actions/runs/48156867950). README.md and docs/RELEASES.md document commit-based delivery from main for 0.3.0-beta005. The published 0.3.0-beta001 prerelease (beb7557) is historical. Availability and installation of the pinned commit in the target Home Assistant remain pending. Repository CI and installation acceptance are tracked separately. Earlier audit context: Merged PR #6 removes the obsolete HACS topics exemption after 9 repository topics were verified. The existing required contexts remain validate + hacs + hassfest; HACS now runs full publication validation. The dependency-free regression protects the HACS action inputs. PR CI passed, including 15 Python tests, 29 statistics scenarios and production UI checks. Repository checks remain separate from live Recorder/Home Assistant/device acceptance. PR #7 implements Navigation Contract 1.3: main title opens /home/overview; internal pages use their own immediate parent. Query, storage, source hand-off, referrer and browser history cannot override title navigation. Repository validation is separate from live Home Assistant/device acceptance, which remains pending."
     },
     {
       "requirement": "device_acceptance",

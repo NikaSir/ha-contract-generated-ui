@@ -1,16 +1,62 @@
 {
   "schema_version": 1,
   "repository": "NikaSir/ha-contract-generated-ui",
-  "source_revision": "92a38ee1cda61de0d0dc3564d5d6b2fbe0a333d0",
+  "source_revision": "f2c934ab72795ccdeff12c0eac39658c36382d03",
   "kind": "ha_integration",
-  "artifacts": [],
+  "artifacts": [
+    {
+      "id": "device-availability-panel",
+      "path": "custom_components/contract_generated_ui/frontend/device-availability-panel.js",
+      "ui_version": "1.0.0-beta007",
+      "bindings": [
+        {
+          "role": "entrypoint",
+          "path": "custom_components/contract_generated_ui/const.py",
+          "pattern": "(?m)^DEVICE_AVAILABILITY_PANEL_FILENAME\\s*=\\s*[\"\\x27](?P<value>[^\"\\x27\\r\\n]+)[\"\\x27]",
+          "expected": "device-availability-panel.js",
+          "path_mode": "basename"
+        },
+        {
+          "role": "ui_version",
+          "path": "custom_components/contract_generated_ui/frontend/device-availability-panel.js",
+          "pattern": "(?m)^export const UI_VERSION\\s*=\\s*[\"\\x27](?P<value>[^\"\\x27\\r\\n]+)[\"\\x27]",
+          "expected": "1.0.0-beta007"
+        },
+        {
+          "role": "cache_key",
+          "path": "custom_components/contract_generated_ui/const.py",
+          "pattern": "(?m)^DEVICE_AVAILABILITY_PANEL_BUILD\\s*=\\s*[\"\\x27](?P<value>[^\"\\x27\\r\\n]+)[\"\\x27]",
+          "expected": "b007"
+        },
+        {
+          "role": "registration",
+          "path": "custom_components/contract_generated_ui/device_availability_panel.py",
+          "pattern": "(?m)^\\s*module_url\\s*=\\s*(?P<value>DEVICE_AVAILABILITY_PANEL_MODULE_URL)\\s*,",
+          "expected": "DEVICE_AVAILABILITY_PANEL_MODULE_URL"
+        },
+        {
+          "role": "integration_version",
+          "path": "custom_components/contract_generated_ui/const.py",
+          "pattern": "(?m)^INTEGRATION_VERSION\\s*=\\s*[\"\\x27](?P<value>[^\"\\x27\\r\\n]+)[\"\\x27]",
+          "expected": "0.42.3"
+        }
+      ],
+      "registration_evidence_paths": [
+        "custom_components/contract_generated_ui/__init__.py",
+        "custom_components/contract_generated_ui/device_availability_panel.py",
+        "custom_components/contract_generated_ui/const.py"
+      ],
+      "binding_limitations": []
+    }
+  ],
   "domain": "contract_generated_ui",
   "manifest_path": "custom_components/contract_generated_ui/manifest.json",
   "standards": {
     "applicable": true,
-    "reason": "Canonical standard and shared-asset/registry service; preserved historical frontend is not registered.",
+    "reason": "Canonical standard and registry service with the active Device Availability panel. Retained House frontend files are historical.",
     "evidence_paths": [
-      "custom_components/contract_generated_ui/__init__.py"
+      "custom_components/contract_generated_ui/__init__.py",
+      "custom_components/contract_generated_ui/device_availability_panel.py"
     ],
     "declaration_path": ".nikas-ui-standard.json",
     "observed_version": "2.2",
@@ -21,6 +67,9 @@
     "github_releases": false,
     "automatic_tags": false
   },
+  "existing_required_checks": [
+    "nikas-required-gate"
+  ],
   "observed_workflow_paths": [
     ".github/workflows/nikas-fleet-inspection.yml",
     ".github/workflows/repository-checks.yml"
@@ -73,15 +122,18 @@
         "tests/test_validation.py",
         "scripts/check_nikas_ui_standard.py",
         "scripts/checkout_nikas_contract_snapshots.py",
-        "scripts/nikas_repository_contract.py"
+        "scripts/nikas_repository_contract.py",
+        "tests/test_device_availability_beta007_source.py",
+        "tests/test_device_availability_frontend.py",
+        "tests/test_device_availability_panel.py"
       ],
-      "note": "A21 required-check migration is merged at the pinned production revision: the Protect main ruleset requires `nikas-required-gate`, repository-checks publishes that fail-closed aggregate gate, and the legacy compatibility job is removed. Repository CI evidence remains distinct from runtime/device acceptance."
+      "note": "A21 required-check migration is merged. Protect main requires `nikas-required-gate`; Repository checks run 46277435824 passed on the pinned main revision. Device Availability registers a production entrypoint at integration 0.42.3 and UI 1.0.0-beta007. The entrypoint imports device-availability-model.js; the strict inspector evaluates that runtime edge. Repository CI does not establish installed Home Assistant or device acceptance."
     },
     {
       "requirement": "device_acceptance",
       "status": "pending",
       "paths": [],
-      "note": "No complete acceptance on the running user Home Assistant, iPhone, or target gateway hardware is recorded for this pinned revision."
+      "note": "No complete acceptance of Device Availability on the running Home Assistant or iPhone is recorded for this revision."
     }
   ],
   "findings": [

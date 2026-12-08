@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "repository": "NikaSir/ha-stark-solarpower",
-  "source_revision": "331a7dcad89cc8e85d9a4c93f200828175c022db",
+  "source_revision": "12146fce8663c7e744a1143f6d27662755e62dd9",
   "kind": "ha_integration",
   "artifacts": [
     {
       "id": "panel",
       "path": "custom_components/stark_solarpower/frontend/stark-solarpower-panel-bundle.js",
-      "ui_version": "0.9.8",
+      "ui_version": "0.9.11-beta007",
       "bindings": [
         {
           "role": "entrypoint",
@@ -19,14 +19,14 @@
         {
           "role": "ui_version",
           "path": "custom_components/stark_solarpower/frontend/stark-solarpower-panel-bundle.js",
-          "pattern": "(?m)^const UI_VERSION\\s*=\\s*\"(?P<value>[^\"\\r\\n]+)\";\\s*\\n\\s*if \\(Panel && !Panel\\.prototype\\.__starkUiV098\\)",
-          "expected": "0.9.8"
+          "pattern": "(?m)^const UI_VERSION\\s*=\\s*\"(?P<value>[^\"\\r\\n]+)\";\\s*\\n\\s*if \\(Panel\\) \\{\\s*\\n\\s*Panel\\.prototype\\._headerVersionLabelV090\\s*=",
+          "expected": "0.9.11-beta007"
         },
         {
           "role": "cache_key",
           "path": "custom_components/stark_solarpower/panel.py",
           "pattern": "(?m)^\\s*(?:const\\s+)?PANEL_UI_VERSION\\s*=\\s*[\\\"\\x27](?P<value>[^\\\"\\x27\\r\\n]+)[\\\"\\x27]",
-          "expected": "0.9.8"
+          "expected": "0.9.11-beta007"
         }
       ],
       "registration_evidence_paths": [
@@ -34,7 +34,7 @@
         "custom_components/stark_solarpower/panel.py"
       ],
       "binding_limitations": [
-        "The bundle retains historical scoped UI_VERSION declarations. The binding selects the v098 overview-header patch; registration/cache metadata also declares 0.9.8. Live patch ordering and displayed-version acceptance remain pending."
+        "The bundle retains historical scoped UI_VERSION declarations. The binding selects the literal used by the active header label; cache metadata independently records the same value. Live patch ordering and displayed-version acceptance remain pending."
       ]
     }
   ],
@@ -52,9 +52,14 @@
   },
   "publication": {
     "default_branch": "main",
-    "github_releases": false,
+    "github_releases": true,
     "automatic_tags": false
   },
+  "existing_required_checks": [
+    "validate",
+    "Hassfest",
+    "HACS"
+  ],
   "observed_workflow_paths": [
     ".github/workflows/frontend-bundle.yml",
     ".github/workflows/integration-validation.yml",
@@ -111,7 +116,7 @@
         "scripts/check_nikas_ui_standard.py",
         "tests/header_parent_navigation.mjs"
       ],
-      "note": "PR #76 moves deterministic production-bundle verification and the shared frontend delivery contract into the ruleset-required `validate` job. The path-filtered frontend-bundle workflow reuses the same checker for self-contained delivery, production registration and manifest consistency. Repository CI evidence remains distinct from runtime/device acceptance. PR #77 implements Navigation Contract 1.3: main title opens /home/overview; internal pages use their own immediate parent. Query, storage, source hand-off, referrer and browser history cannot override title navigation. Repository validation is separate from live Home Assistant/device acceptance, which remains pending."
+      "note": "At 12146fc, manifest 1.9.11-beta012 and UI 0.9.11-beta007 match the inspected source bindings. The active Protect main ruleset requires `validate`, `Hassfest`, `HACS`. Those checks passed on this commit (https://github.com/NikaSir/ha-stark-solarpower/actions/runs/48156781139 and https://github.com/NikaSir/ha-stark-solarpower/actions/runs/48156781127). Published prerelease 1.9.11-beta012 points to 6bdb451. Release publication is explicit. PR #76 moves deterministic production-bundle verification and the shared frontend delivery contract into the ruleset-required `validate` job. The path-filtered frontend-bundle workflow reuses the same checker for self-contained delivery, production registration and manifest consistency. Repository CI evidence remains distinct from runtime/device acceptance. PR #77 implements Navigation Contract 1.3: main title opens /home/overview; internal pages use their own immediate parent. Query, storage, source hand-off, referrer and browser history cannot override title navigation. Repository validation is separate from live Home Assistant/device acceptance, which remains pending."
     },
     {
       "requirement": "device_acceptance",

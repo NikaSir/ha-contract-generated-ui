@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "repository": "NikaSir/ha-ho-sc-8w",
-  "source_revision": "8e4e1bf755105a3bef88ca6bfa04175bc5c5d4c6",
+  "source_revision": "b83dc801c6640891a0858c17ad70b49763ea71cf",
   "kind": "ha_integration",
   "artifacts": [
     {
       "id": "panel",
       "path": "custom_components/nikas_ho_sc_8w/frontend/irrigation-panel.js",
-      "ui_version": "1.1.1",
+      "ui_version": "1.1.5-beta006",
       "bindings": [
         {
           "role": "entrypoint",
@@ -20,13 +20,13 @@
           "role": "ui_version",
           "path": "custom_components/nikas_ho_sc_8w/frontend/irrigation-panel.js",
           "pattern": "(?m)^\\s*(?:const\\s+)?NIKAS_HO_SC_8W_UI_VERSION\\s*=\\s*[\\\"\\x27](?P<value>[^\\\"\\x27\\r\\n]+)[\\\"\\x27]",
-          "expected": "1.1.1"
+          "expected": "1.1.5-beta006"
         },
         {
           "role": "cache_key",
           "path": "custom_components/nikas_ho_sc_8w/const.py",
           "pattern": "(?m)^\\s*(?:const\\s+)?PANEL_VERSION\\s*=\\s*[\\\"\\x27](?P<value>[^\\\"\\x27\\r\\n]+)[\\\"\\x27]",
-          "expected": "1.1.1"
+          "expected": "1.1.5-beta006"
         }
       ],
       "registration_evidence_paths": [
@@ -54,6 +54,11 @@
     "github_releases": true,
     "automatic_tags": true
   },
+  "existing_required_checks": [
+    "validate",
+    "hacs",
+    "hassfest"
+  ],
   "observed_workflow_paths": [
     ".github/workflows/publish-hacs-release.yml",
     ".github/workflows/repository-checks.yml"
@@ -97,7 +102,7 @@
         "scripts/check-zone-schedule-summary-ui.mjs",
         "tests/test_title_parent.cjs"
       ],
-      "note": "Merged PR #178 adds zone schedule summary rendering regressions to required validate at the pinned production revision (integration 1.0.4 / UI 1.0.3). Post-merge validate, HACS, Hassfest and publication succeeded; GitHub Release 1.0.4 targets this revision. These are code/publication observations only, not proof of HACS installation or live/device acceptance. PR #182 implements Navigation Contract 1.3: main title opens /home/overview; internal pages use their own immediate parent. Query, storage, source hand-off, referrer and browser history cannot override title navigation. Repository validation is separate from live Home Assistant/device acceptance, which remains pending."
+      "note": "At b83dc80, manifest 1.1.2-beta006 and UI 1.1.5-beta006 match the inspected source bindings. The active Protect main ruleset requires `validate`, `hacs`, `hassfest`. Those checks passed on this commit (https://github.com/NikaSir/ha-ho-sc-8w/actions/runs/48156794164). Stable releases are automated from matching manifest versions. Prerelease 1.1.2-beta006 was published separately from 67c1783. Merged PR #178 adds zone schedule summary rendering regressions to required validate at the historical 1.0.4 production revision (UI 1.0.3). Post-merge validate, HACS, Hassfest and publication succeeded; GitHub Release 1.0.4 targets this revision. HACS installation and live/device acceptance remain pending. PR #182 implements Navigation Contract 1.3: main title opens /home/overview; internal pages use their own immediate parent. Query, storage, source hand-off, referrer and browser history cannot override title navigation. Repository validation is separate from live Home Assistant/device acceptance, which remains pending."
     },
     {
       "requirement": "device_acceptance",
