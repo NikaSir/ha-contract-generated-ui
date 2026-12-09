@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "repository": "NikaSir/ha-water-treatment",
+  "source_revision": "770d088e5363cc1a0084ba0155f6bf1b20113e54",
+  "kind": "ha_integration",
+  "artifacts": [
+    {
+      "id": "panel",
+      "path": "custom_components/water_treatment/frontend/water-treatment-panel.js",
+      "ui_version": "0.2.0-beta010",
+      "bindings": [
+        {
+          "role": "entrypoint",
+          "path": "custom_components/water_treatment/panel.py",
+          "pattern": "(?m)^PANEL_BUNDLE\\s*=\\s*[\"\\x27](?P<value>[^\"\\x27\\r\\n]+)[\"\\x27]",
+          "expected": "water-treatment-panel.js",
+          "path_mode": "basename"
+        },
+        {
+          "role": "ui_version",
+          "path": "custom_components/water_treatment/frontend/water-treatment-panel.js",
+          "pattern": "(?m)^\\s*uiVersion\\s*:\\s*[\"\\x27](?P<value>[^\"\\x27\\r\\n]+)[\"\\x27]",
+          "expected": "0.2.0-beta010"
+        },
+        {
+          "role": "cache_key",
+          "path": "custom_components/water_treatment/const.py",
+          "pattern": "(?m)^UI_VERSION\\s*=\\s*[\"\\x27](?P<value>[^\"\\x27\\r\\n]+)[\"\\x27]",
+          "expected": "0.2.0-beta010"
+        }
+      ],
+      "registration_evidence_paths": [
+        "custom_components/water_treatment/__init__.py",
+        "custom_components/water_treatment/panel.py"
+      ],
+      "binding_limitations": []
+    }
+  ],
+  "domain": "water_treatment",
+  "manifest_path": "custom_components/water_treatment/manifest.json",
+  "standards": {
+    "applicable": true,
+    "reason": "The integration registers the active Water Treatment panel.",
+    "evidence_paths": [
+      "custom_components/water_treatment/__init__.py",
+      "custom_components/water_treatment/panel.py"
+    ],
+    "declaration_path": ".nikas-ui-standard.json",
+    "observed_version": "2.2",
+    "required_version": "2.2"
+  },
+  "publication": {
+    "default_branch": "main",
+    "github_releases": true,
+    "automatic_tags": true
+  },
+  "existing_required_checks": [
+    "validate",
+    "hacs",
+    "hassfest"
+  ],
+  "observed_workflow_paths": [
+    ".github/workflows/integration-validation.yml",
+    ".github/workflows/publish.yml",
+    ".github/workflows/repository-checks.yml"
+  ],
+  "evidence": [
+    {
+      "requirement": "data_quality",
+      "status": "pending",
+      "paths": [
+        "tests/overview_model.mjs",
+        "tests/test_treatment.py"
+      ],
+      "note": "Overview model and treatment regression scenarios exist at this revision. Live data acceptance remains open."
+    },
+    {
+      "requirement": "command_safety",
+      "status": "pending",
+      "paths": [
+        "tests/test_journal_storage.py",
+        "tests/test_salt.py",
+        "tests/regeneration_date_browser.mjs"
+      ],
+      "note": "Journal and regeneration tests are inventoried. Complete acceptance evidence for the pinned production runtime is pending."
+    },
+    {
+      "requirement": "lifecycle",
+      "status": "pending",
+      "paths": [
+        "tests/header_browser.mjs",
+        "tests/test_contract.py"
+      ],
+      "note": "Panel startup and refresh scenarios are inventoried. Live disconnect and recovery acceptance remains open."
+    },
+    {
+      "requirement": "repository_checks",
+      "status": "pending",
+      "paths": [
+        ".github/workflows/integration-validation.yml",
+        ".github/workflows/repository-checks.yml",
+        ".github/workflows/publish.yml"
+      ],
+      "note": "GitHub runs 48005912364, 48005912424 and 48005912455 succeeded on this revision. The published 0.2.0-beta010 prerelease is pinned to 73b92baf60d9ea4934afb492c0f41f6c60cb68d1 with the same manifest version. Complete product evidence remains pending."
+    },
+    {
+      "requirement": "device_acceptance",
+      "status": "pending",
+      "paths": [],
+      "note": "HACS delivery and device acceptance on the target Home Assistant and iPhone remain open for this revision."
+    }
+  ],
+  "findings": []
+}

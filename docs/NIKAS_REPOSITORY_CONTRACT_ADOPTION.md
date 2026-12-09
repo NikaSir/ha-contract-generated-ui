@@ -1,9 +1,11 @@
-# Repository contract: first adoption package
+# Repository contract adoption and inventory
 
-This package adds [Repository Contract v1.0](NIKAS_REPOSITORY_CONTRACT.md), its
-schema and inspector, and a central inventory of 17 revision-pinned repositories.
-The existing UI standard remains v2.2. Product versions and runtime code are not
-changed by this package.
+The [Repository Contract v1.0](NIKAS_REPOSITORY_CONTRACT.md), its schema and
+inspector support a central inventory of 19 revision-pinned repositories. The
+2026-12-08 refresh updates the 18 existing profiles and adds Water Treatment.
+Each profile describes the inspected source revision, including the observed
+production entrypoints, publication channel and CI configuration. The required
+UI standard remains v2.2.
 
 ## Contents
 
@@ -122,16 +124,20 @@ unsupported bindings and ambiguous registration remain unverified. Behavioural
 and physical acceptance require separate evidence tied to the exact revision
 and relevant runtime artifacts.
 
-The retained House files inside `ha-contract-generated-ui` are not active panel
-artifacts: its current setup registers the registry service and static assets.
-The standalone House repository is the panel owner. The HO profile includes
-the reviewed UI 1.0.2 autonomous production bundle and owner-approved stable
-Release policy; its static checks do not establish live HACS/device acceptance.
+The central integration registers Device Availability at UI `1.0.0-beta007`
+with build key `b007` on the inspected revision. The standalone House repository
+owns the House panel. Its historical files in the central integration remain
+outside the active registration graph.
 
-The A19 consumer profiles pin HO-SC-8W, House, Stark and Water to their reviewed
-UI Standard 2.2 `main` revisions. Findings fixed in code remain
-`fixed_pending_verification` until the required HA/browser/iPhone or device
-acceptance is recorded. Profile synchronization is not product certification.
+The Water Treatment profile describes the inspected `main` at integration
+`0.2.0-beta010`. The current GitHub prerelease has the same version and an
+earlier tag commit. Pending pull requests enter the inventory only after their
+source is merged and reviewed.
+
+The refreshed profiles retain earlier audit findings and their acceptance
+status. Findings fixed in code remain `fixed_pending_verification` until the
+required HA, browser, iPhone or device acceptance is recorded. Historical
+reports remain available at their original revisions.
 
 ## Subsequent consumer migration
 
