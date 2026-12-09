@@ -124,10 +124,11 @@ unsupported bindings and ambiguous registration remain unverified. Behavioural
 and physical acceptance require separate evidence tied to the exact revision
 and relevant runtime artifacts.
 
-The central integration registers Device Availability at UI `1.0.0-beta007`
-with build key `b007` on the inspected revision. The standalone House repository
-owns the House panel. Its historical files in the central integration remain
-outside the active registration graph.
+The inspected central integration `0.42.4` registers Device Availability at UI
+`1.0.0-beta008` with build key `b008`. The registered JavaScript bundle includes
+the panel and its model in one file. The standalone House repository owns the
+House panel. Its historical files in the central integration remain outside the
+active registration graph.
 
 The Water Treatment profile describes the inspected `main` at integration
 `0.2.0-beta010`. The current GitHub prerelease has the same version and an
