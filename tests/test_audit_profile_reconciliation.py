@@ -316,17 +316,23 @@ if (Panel) {
 
 def test_canonical_profile_tracks_completed_a21_main() -> None:
     profile = load("ha-contract-generated-ui.json")
-    assert profile["source_revision"] == "f2c934ab72795ccdeff12c0eac39658c36382d03"
+    assert profile["source_revision"] == "eff188f6a0f9b00d4a4f1256455b62026c8c9540"
     assert profile["observed_workflow_paths"] == [
         ".github/workflows/nikas-fleet-inspection.yml",
         ".github/workflows/repository-checks.yml",
     ]
     artifact, = profile["artifacts"]
     assert Path(artifact["path"]).name == "device-availability-panel.js"
-    assert artifact["ui_version"] == "1.0.0-beta007"
+    assert artifact["ui_version"] == "1.0.0-beta008"
+    bindings = {binding["role"]: binding["expected"] for binding in artifact["bindings"]}
+    assert bindings["ui_version"] == artifact["ui_version"]
+    assert bindings["cache_key"] == "b008"
+    assert bindings["integration_version"] == "0.42.4"
     assert finding(profile, "A21")["status"] == "fixed_pending_verification"
     repository_checks = next(item for item in profile["evidence"] if item["requirement"] == "repository_checks")
     assert "tests/test_ci_gate.py" in repository_checks["paths"]
+    assert "tests/test_device_availability_source.py" in repository_checks["paths"]
+    assert "tests/test_device_availability_header_browser.py" in repository_checks["paths"]
     assert "nikas-required-gate" in repository_checks["note"]
     assert "validate" not in finding(profile, "A21")["note"]
 
