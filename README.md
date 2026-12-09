@@ -46,7 +46,8 @@ previously shipped here remains available in Git history at commit `f5bff81`.
 - `custom_components/contract_generated_ui/registry_snapshot.py` — scrubbed registry capture;
 - `custom_components/contract_generated_ui/snapshot_download.py` — authenticated download;
 - `custom_components/contract_generated_ui/device_availability_panel.py` — technical panel lifecycle;
-- `custom_components/contract_generated_ui/frontend/` — availability data adapter and panel UI;
+- `custom_components/contract_generated_ui/frontend/` — registered availability bundle and model source;
+- `frontend/device_availability/panel.js` — editable panel UI source;
 - `navigation/main.yaml` — canonical cross-repository route registry;
 - `templates/shell_v2/` — canonical build-time shell source copied by panel owners;
 - `schemas/` — common Architecture-as-Code schemas;
@@ -96,6 +97,11 @@ evidence across the repository fleet. Its schema, inspector and pinned profiles 
 development tooling; a valid profile is not product certification.
 
 ## Development validation
+
+Regenerate the Device Availability module with
+`python scripts/build_device_availability_bundle.py` after editing the panel or
+model. Home Assistant loads the generated module directly. The separate model
+URL remains available for clients that cached the previous panel build.
 
 ```bash
 python -m pip install -e '.[test]'
