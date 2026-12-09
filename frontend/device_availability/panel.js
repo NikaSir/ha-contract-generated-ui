@@ -5,7 +5,7 @@ import {
   filterAvailabilityItems,
 } from "../../custom_components/contract_generated_ui/frontend/device-availability-model.js";
 
-export const UI_VERSION = "1.0.0-beta008";
+const UI_VERSION = "1.0.0-beta009";
 const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 const escapeHtml = (value) => String(value ?? "")
@@ -15,7 +15,7 @@ const escapeHtml = (value) => String(value ?? "")
   .replaceAll('"', "&quot;")
   .replaceAll("'", "&#039;");
 
-export function dispatchMoreInfo(target, entityId) {
+function dispatchMoreInfo(target, entityId) {
   if (!target?.dispatchEvent || typeof entityId !== "string" || !entityId) return false;
   target.dispatchEvent(new CustomEvent("hass-more-info", {
     bubbles: true,
@@ -25,7 +25,7 @@ export function dispatchMoreInfo(target, entityId) {
   return true;
 }
 
-export function navigatePanel(path, environment = window) {
+function navigatePanel(path, environment = window) {
   if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) return false;
   const target = new URL(path, environment.location.origin);
   if (target.origin !== environment.location.origin) return false;
@@ -34,7 +34,7 @@ export function navigatePanel(path, environment = window) {
   return true;
 }
 
-export async function refreshAvailabilitySources(hass, snapshot, sleeper = sleep) {
+async function refreshAvailabilitySources(hass, snapshot, sleeper = sleep) {
   const refresh = async () => {
     const entityIds = Array.isArray(snapshot?.updateEntityIds)
       ? snapshot.updateEntityIds.filter(Boolean)
@@ -51,7 +51,7 @@ export async function refreshAvailabilitySources(hass, snapshot, sleeper = sleep
   if (failure) throw failure.reason;
 }
 
-export async function fetchAvailabilityLabelRegistries(hass) {
+async function fetchAvailabilityLabelRegistries(hass) {
   if (typeof hass?.callWS !== "function") throw new Error("Реестры Home Assistant недоступны");
   const [labels, entities, devices] = await Promise.all([
     hass.callWS({ type: "config/label_registry/list" }),
@@ -198,7 +198,7 @@ function panelStyles() {
   `;
 }
 
-export class NikasDeviceAvailabilityPanel extends HTMLElement {
+class NikasDeviceAvailabilityPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });

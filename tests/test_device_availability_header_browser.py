@@ -24,7 +24,7 @@ HTML = """<!doctype html><html lang="ru"><meta charset="utf-8">
 body{margin:0}#host{position:absolute;inset:0;overflow:hidden}
 ha-icon{display:inline-block}
 </style><div id="host"></div><script type="module">
-import {NikasDeviceAvailabilityPanel} from '/device-availability-panel.js?build=b008';
+import '/device-availability-panel.js?build=b009';
 // Test-only icon host: production uses Home Assistant's registered ha-icon.
 customElements.define('ha-icon', class extends HTMLElement {
   static get observedAttributes(){return ['icon'];}
@@ -67,8 +67,8 @@ window.hass={states,callWS:async({type})=>{
  if(mode==='pending') return await new Promise((resolve,reject)=>{window.finish=resolve;window.fail=reject;});
  return undefined;
 }};
-window.panel=new NikasDeviceAvailabilityPanel();
-panel.panel={config:{parent_route:'/home/overview',integration_version:'0.42.4'}};
+window.panel=document.createElement('nikas-device-availability-panel');
+panel.panel={config:{parent_route:'/home/overview',integration_version:'0.42.5'}};
 panel.hass=hass;document.querySelector('#host').append(panel);
 window.ready=true;
 </script></html>"""
@@ -93,7 +93,7 @@ def page(browser):
     blob = "code => URL.createObjectURL(new Blob([code], {type:'text/javascript'}))"
     source = (FRONTEND / "device-availability-panel.js").read_text(encoding="utf-8")
     module_url = page.evaluate(blob, source)
-    page.set_content(HTML.replace('/device-availability-panel.js?build=b008', module_url))
+    page.set_content(HTML.replace('/device-availability-panel.js?build=b009', module_url))
     page.wait_for_function("window.ready === true")
     # Pause only after module startup: a frozen RAF can stall readiness polling.
     # Module startup can exceed a second on CI's first Chromium launch.
@@ -143,7 +143,7 @@ def test_header_geometry_at_each_host_width(page, width):
         assert dimensions[action]["h"] == 44
     assert dimensions["font"] == ("21px" if width < 360 else "23px")
     assert dimensions["weight"] == "800"
-    assert dimensions["version"] == "UI 1.0.0-beta008 · Интеграция 0.42.4"
+    assert dimensions["version"] == "UI 1.0.0-beta009 · Интеграция 0.42.5"
     assert dimensions["versionFits"]
     assert dimensions["refreshBg"] == "rgb(255, 255, 255)"
     assert dimensions["border"] == "16px"
