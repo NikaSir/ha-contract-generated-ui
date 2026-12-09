@@ -23,10 +23,12 @@ def test_water_treatment_inventory_records_automated_releases_and_open_acceptanc
     registry = Path(__file__).resolve().parents[1] / "deployments" / "repository-contracts"
     profile = json.loads((registry / "ha-water-treatment.json").read_text(encoding="utf-8"))
 
-    assert profile["source_revision"] == "770d088e5363cc1a0084ba0155f6bf1b20113e54"
+    assert profile["source_revision"] == "9537a94ed78470c8262784b5ca98ae2afba89631"
     assert profile["domain"] == "water_treatment"
     artifact, = profile["artifacts"]
-    assert artifact["ui_version"] == "0.2.0-beta010"
+    assert artifact["ui_version"] == "0.2.0-beta011"
+    bindings = {binding["role"]: binding["expected"] for binding in artifact["bindings"]}
+    assert bindings["ui_version"] == bindings["cache_key"] == artifact["ui_version"]
     assert profile["publication"] == {
         "default_branch": "main",
         "github_releases": True,
