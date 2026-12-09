@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "repository": "NikaSir/ha-water-treatment",
-  "source_revision": "770d088e5363cc1a0084ba0155f6bf1b20113e54",
+  "source_revision": "9537a94ed78470c8262784b5ca98ae2afba89631",
   "kind": "ha_integration",
   "artifacts": [
     {
       "id": "panel",
       "path": "custom_components/water_treatment/frontend/water-treatment-panel.js",
-      "ui_version": "0.2.0-beta010",
+      "ui_version": "0.2.0-beta011",
       "bindings": [
         {
           "role": "entrypoint",
@@ -20,13 +20,13 @@
           "role": "ui_version",
           "path": "custom_components/water_treatment/frontend/water-treatment-panel.js",
           "pattern": "(?m)^\\s*uiVersion\\s*:\\s*[\"\\x27](?P<value>[^\"\\x27\\r\\n]+)[\"\\x27]",
-          "expected": "0.2.0-beta010"
+          "expected": "0.2.0-beta011"
         },
         {
           "role": "cache_key",
           "path": "custom_components/water_treatment/const.py",
           "pattern": "(?m)^UI_VERSION\\s*=\\s*[\"\\x27](?P<value>[^\"\\x27\\r\\n]+)[\"\\x27]",
-          "expected": "0.2.0-beta010"
+          "expected": "0.2.0-beta011"
         }
       ],
       "registration_evidence_paths": [
@@ -70,9 +70,10 @@
       "status": "pending",
       "paths": [
         "tests/overview_model.mjs",
-        "tests/test_treatment.py"
+        "tests/test_treatment.py",
+        "tests/test_notification_model.py"
       ],
-      "note": "Overview model and treatment regression scenarios exist at this revision. Live data acceptance remains open."
+      "note": "Overview, treatment and notification-model regression scenarios exist at this revision. Live data acceptance remains open."
     },
     {
       "requirement": "command_safety",
@@ -99,9 +100,12 @@
       "paths": [
         ".github/workflows/integration-validation.yml",
         ".github/workflows/repository-checks.yml",
-        ".github/workflows/publish.yml"
+        ".github/workflows/publish.yml",
+        "tests/test_ha_websocket_runtime.py",
+        "tests/test_notification_build.py",
+        "tests/test_notifications.py"
       ],
-      "note": "GitHub runs 48005912364, 48005912424 and 48005912455 succeeded on this revision. The published 0.2.0-beta010 prerelease is pinned to 73b92baf60d9ea4934afb492c0f41f6c60cb68d1 with the same manifest version. Complete product evidence remains pending."
+      "note": "Publish HACS release (48225288655), Integration validation (48225288775) and Repository checks (48225288763) passed on the pinned main revision. GitHub lists 0.2.0-beta011 as a published prerelease. Its tag targets this same commit and matches the integration manifest and registered UI version. Live Home Assistant and iPhone acceptance remains pending."
     },
     {
       "requirement": "device_acceptance",

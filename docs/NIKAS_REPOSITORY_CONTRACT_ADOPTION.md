@@ -130,10 +130,10 @@ the panel and its model in one file. The standalone House repository owns the
 House panel. Its historical files in the central integration remain outside the
 active registration graph.
 
-The Water Treatment profile describes the inspected `main` at integration
-`0.2.0-beta010`. The current GitHub prerelease has the same version and an
-earlier tag commit. Pending pull requests enter the inventory only after their
-source is merged and reviewed.
+The Water Treatment profile describes the inspected `main` at integration and
+UI `0.2.0-beta011`. The [published GitHub prerelease](https://github.com/NikaSir/ha-water-treatment/releases/tag/0.2.0-beta011)
+and its tag identify that same commit. Live Home Assistant and iPhone acceptance
+remains pending.
 
 The refreshed profiles retain earlier audit findings and their acceptance
 status. Findings fixed in code remain `fixed_pending_verification` until the
