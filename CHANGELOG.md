@@ -12,6 +12,12 @@
 - Extend both snapshot schema copies with the optional parent relation. Update snapshot producers and validators together; older strict validators do not accept this new optional field.
 - Add regression coverage for child topology, inherited and overridden areas, missing parents, deterministic snapshots, and legacy HA registries.
 
+## 0.42.4 — 2026-12-09
+
+- Bundle the Device Availability UI and its model into the same registered module.
+- Publish UI `1.0.0-beta008` with asset build `b008`. Repository checks
+  verify the committed bundle and load it directly in Chromium.
+
 ## 0.42.3 — 2026-11-28
 
 - Добавлена кнопка «Загрузить инвентарь „Дом“» со ссылкой на настройки NikaS House.
