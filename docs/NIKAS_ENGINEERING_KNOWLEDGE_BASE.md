@@ -345,11 +345,17 @@ Add writes last. Every write path receives separate safety, busy-state and failu
 
 Follow v2.2 exactly. The center title plaque is the sole standard return control. No browser `history.back()`, no separate arrow or “Назад”. Left rail is HA system menu; right rail has at most one panel-global action. All three tracks are positioned inside the Home Assistant panel host, never against the browser viewport.
 
+For panels with tabs in the desktop header, distribute the space between the title and the two side controls evenly among the tabs. Measure the available width inside the Home Assistant panel host, including changes when the HA sidebar opens or closes. Align the header with the centered work frame (maximum 1280 px including padding). Reserve space for the title and the two 44 × 44 px controls before sizing the tabs. Use equal columns (`repeat(N, minmax(0, 1fr))`) so only tab width absorbs the remaining space. Keep tab height at 44 px, with consistent icon size, type and gaps.
+
+Switch to compact navigation when the available width can no longer display all tab labels and icons together. Compact tabs keep equal columns and 52 px minimum touch targets. Verify both sidebar states, the widths immediately before and after the layout transition, and a wide desktop with unused space outside the work frame. Check for equal tab widths, complete labels, visible keyboard focus and no horizontal overflow.
+
 ### 5.2 Bottom navigation
 
 3–5 equal destinations, fixed outside the work viewport, MDI icons through `ha-icon`, minimum touch target 52 px. A short page must not pull the bar upward; a long page must scroll its final control above it.
 
 The bar spans the panel host on phone, tablet and desktop. Five destinations are conforming; a sixth requires a secondary navigation level. An active state may change color and background only, never item size, column width or bar height.
+
+Use `mdi:chart-bar` for the «Статистика» destination in all specialized integration panels, including panels where it opens Recorder history. Use the same icon in compact and wide navigation. Charts inside the view keep the presentation appropriate to their data.
 
 ### 5.3 Page hierarchy
 
