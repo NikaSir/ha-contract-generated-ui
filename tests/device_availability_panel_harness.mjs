@@ -58,13 +58,20 @@ globalThis.window = {
 };
 globalThis.Event = class { constructor(type) { this.type = type; } };
 
-const module = await import(
-  "../custom_components/contract_generated_ui/frontend/device-availability-panel.js"
+const bundle = fs.readFileSync(
+  new URL("../custom_components/contract_generated_ui/frontend/device-availability-panel.js", import.meta.url),
+  "utf8",
 );
+// Expose internal functions only on this in-memory copy used by unit tests.
+const testModule = `${bundle}\nexport {
+  UI_VERSION, dispatchMoreInfo, navigatePanel, refreshAvailabilitySources, fetchAvailabilityLabelRegistries,
+};`;
+const helpers = await import(`data:text/javascript;base64,${Buffer.from(testModule).toString("base64")}`);
+const Panel = customElements.get("nikas-device-availability-panel");
 const request = JSON.parse(fs.readFileSync(0, "utf8"));
 
 if (request.operation === "header_actions") {
-  const panel = new module.NikasDeviceAvailabilityPanel();
+  const panel = new Panel();
   panel.panel = { config: { parent_route: request.parent } };
   panel.connectedCallback();
   panel.shadowRoot.getElementById("menu")?.click();
@@ -76,7 +83,7 @@ if (request.operation === "header_actions") {
 } else if (request.operation === "refresh_failure") {
   const sleeps = [];
   let release, settled = false, rejected = false;
-  const task = module.refreshAvailabilitySources(
+  const task = helpers.refreshAvailabilitySources(
     { callService: async () => { if (request.mode === "failure") throw Error("Rejected"); return false; } },
     { updateEntityIds: request.mode === "no_entities" ? [] : ["sensor.one"] },
     milliseconds => { sleeps.push(milliseconds); return new Promise(resolve => { release = resolve; }); },
@@ -87,22 +94,22 @@ if (request.operation === "header_actions") {
   await task;
   process.stdout.write(JSON.stringify({ sleeps, rejected, settledBeforeMinimum }));
 } else if (request.operation === "shell") {
-  const panel = new module.NikasDeviceAvailabilityPanel();
+  const panel = new Panel();
   panel.connectedCallback();
   panel.panel = { config: { parent_route: "/home/overview" } };
   panel.hass = { states: request.states || {} };
   panel.hass = { states: request.states || {} };
   process.stdout.write(JSON.stringify({ writes: panel.shadowRoot.writes }));
 } else if (request.operation === "version") {
-  process.stdout.write(JSON.stringify({ version: module.UI_VERSION }));
+  process.stdout.write(JSON.stringify({ version: helpers.UI_VERSION }));
 } else if (request.operation === "version_subtitle") {
-  const panel = new module.NikasDeviceAvailabilityPanel();
+  const panel = new Panel();
   panel.panel = { config: { integration_version: request.integrationVersion } };
   panel.connectedCallback();
   const match = panel.shadowRoot.innerHTML.match(/<small>([^<]+)<\/small>/);
   process.stdout.write(JSON.stringify({ subtitle: match?.[1] ?? null }));
 } else if (request.operation === "late_version_subtitle") {
-  const panel = new module.NikasDeviceAvailabilityPanel();
+  const panel = new Panel();
   panel.connectedCallback();
   panel.panel = { config: { integration_version: request.integrationVersion } };
   process.stdout.write(JSON.stringify({
@@ -110,7 +117,7 @@ if (request.operation === "header_actions") {
     writes: panel.shadowRoot.writes,
   }));
 } else if (request.operation === "summary") {
-  const panel = new module.NikasDeviceAvailabilityPanel();
+  const panel = new Panel();
   panel.hass = { states: request.states || {} };
   const content = { innerHTML: "", querySelector() { return null; } };
   panel._patchViewMarkup = (target, markup) => { target.innerHTML = markup; };
@@ -118,7 +125,7 @@ if (request.operation === "header_actions") {
   const text = content.innerHTML.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   process.stdout.write(JSON.stringify({ html: content.innerHTML, text }));
 } else if (request.operation === "problems") {
-  const panel = new module.NikasDeviceAvailabilityPanel();
+  const panel = new Panel();
   panel.hass = { states: request.states || {} };
   const content = { innerHTML: "", querySelector() { return null; } };
   panel._patchViewMarkup = (target, markup) => { target.innerHTML = markup; };
@@ -126,7 +133,7 @@ if (request.operation === "header_actions") {
   const text = content.innerHTML.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   process.stdout.write(JSON.stringify({ html: content.innerHTML, text }));
 } else if (request.operation === "labels_view") {
-  const panel = new module.NikasDeviceAvailabilityPanel();
+  const panel = new Panel();
   panel.hass = { states: request.states || {} };
   panel._labelRegistries = request.registries;
   panel._labelLoadState = request.loadState || "ready";
@@ -136,18 +143,18 @@ if (request.operation === "header_actions") {
   process.stdout.write(JSON.stringify({ html: content.innerHTML }));
 } else if (request.operation === "labels_fetch") {
   const calls = [];
-  const registries = await module.fetchAvailabilityLabelRegistries({
+  const registries = await helpers.fetchAvailabilityLabelRegistries({
     callWS: async ({ type }) => { calls.push(type); return request.results[type]; },
   });
   process.stdout.write(JSON.stringify({ calls, registries }));
 } else if (request.operation === "tabs") {
-  const panel = new module.NikasDeviceAvailabilityPanel();
+  const panel = new Panel();
   panel.connectedCallback();
   const tabs = [...panel.shadowRoot.innerHTML.matchAll(/data-tab="([^"]+)"[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)]
     .map(match => ({ id: match[1], label: match[2] }));
   process.stdout.write(JSON.stringify({ tabs }));
 } else if (request.operation === "activate_problems") {
-  const panel = new module.NikasDeviceAvailabilityPanel();
+  const panel = new Panel();
   panel.connectedCallback();
   panel._activateTab("problems");
   panel.hass = { states: request.states || {} };
@@ -157,15 +164,15 @@ if (request.operation === "header_actions") {
   }));
 } else if (request.operation === "more_info") {
   const target = new globalThis.HTMLElement();
-  module.dispatchMoreInfo(target, "light.kitchen");
+  helpers.dispatchMoreInfo(target, "light.kitchen");
   process.stdout.write(JSON.stringify(target.events[0]));
 } else if (request.operation === "navigate") {
-  module.navigatePanel("/home/overview", window);
+  helpers.navigatePanel("/home/overview", window);
   process.stdout.write(JSON.stringify({ paths: window.history.paths, events: window.events }));
 } else if (request.operation === "refresh") {
   const calls = [];
   const sleeps = [];
-  await module.refreshAvailabilitySources(
+  await helpers.refreshAvailabilitySources(
     { callService: async (...args) => calls.push(args) },
     { updateEntityIds: ["sensor.one", "sensor.two"] },
     async (milliseconds) => sleeps.push(milliseconds),

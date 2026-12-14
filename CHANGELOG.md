@@ -12,6 +12,12 @@
 - Extend both snapshot schema copies with the optional parent relation. Update snapshot producers and validators together; older strict validators do not accept this new optional field.
 - Add regression coverage for child topology, inherited and overridden areas, missing parents, deterministic snapshots, and legacy HA registries.
 
+## 0.42.5 — 2026-12-09
+
+- Remove exports from the shipped Device Availability bundle. Browser tests
+  exercise registration through the custom element.
+- Advance Device Availability UI to `1.0.0-beta009` and asset build `b009`.
+
 ## 0.42.4 — 2026-12-09
 
 - Bundle the Device Availability UI and its model into the same registered module.

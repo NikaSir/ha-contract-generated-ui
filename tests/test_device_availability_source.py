@@ -1,6 +1,8 @@
 """Verify the shipped bundle and its release metadata."""
 import ast
+import json
 from pathlib import Path
+import subprocess
 
 from scripts.build_device_availability_bundle import BUNDLE, build_bundle
 from scripts.nikas_repository_contract import import_graph
@@ -21,7 +23,13 @@ def constants():
 
 
 def test_committed_panel_is_the_deterministic_standalone_bundle():
-    assert BUNDLE.read_bytes() == build_bundle()
+    bundle = BUNDLE.read_bytes()
+    assert bundle == build_bundle()
+    # Script parsing rejects static import/export syntax, including `export {}`.
+    syntax = subprocess.run(
+        ["node", "--input-type=commonjs", "--check"], input=bundle, capture_output=True,
+    )
+    assert syntax.returncode == 0, syntax.stderr.decode()
     entrypoint = BUNDLE.relative_to(ROOT).as_posix()
     graph = import_graph(ROOT, entrypoint)
     assert set(graph["files"]) == {entrypoint}
@@ -31,9 +39,10 @@ def test_committed_panel_is_the_deterministic_standalone_bundle():
 
 
 def test_panel_version_and_loading_key():
-    assert 'UI_VERSION = "1.0.0-beta008"' in BUNDLE.read_text(encoding="utf-8")
-    assert constants()["DEVICE_AVAILABILITY_PANEL_BUILD"] == "b008"
-    assert constants()["INTEGRATION_VERSION"] == "0.42.4"
+    manifest = json.loads((PACKAGE / "manifest.json").read_text(encoding="utf-8"))
+    assert 'UI_VERSION = "1.0.0-beta009"' in BUNDLE.read_text(encoding="utf-8")
+    assert constants()["DEVICE_AVAILABILITY_PANEL_BUILD"] == "b009"
+    assert constants()["INTEGRATION_VERSION"] == manifest["version"] == "0.42.5"
 
 
 def test_validation_attribute_keeps_its_public_name():
