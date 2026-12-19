@@ -24,7 +24,7 @@ HTML = """<!doctype html><html lang="ru"><meta charset="utf-8">
 body{margin:0}#host{position:absolute;inset:0;overflow:hidden}
 ha-icon{display:inline-block}
 </style><div id="host"></div><script type="module">
-import {NikasDeviceAvailabilityPanel} from '/device-availability-panel.js?build=b010';
+import {NikasDeviceAvailabilityPanel} from '/device-availability-panel.js?build=b011';
 // Test-only icon host: production uses Home Assistant's registered ha-icon.
 customElements.define('ha-icon', class extends HTMLElement {
   static get observedAttributes(){return ['icon'];}
@@ -94,7 +94,7 @@ def page(browser):
     blob = "code => URL.createObjectURL(new Blob([code], {type:'text/javascript'}))"
     source = (FRONTEND / "device-availability-panel.js").read_text(encoding="utf-8")
     module_url = page.evaluate(blob, source)
-    page.set_content(HTML.replace('/device-availability-panel.js?build=b010', module_url))
+    page.set_content(HTML.replace('/device-availability-panel.js?build=b011', module_url))
     page.wait_for_function("window.ready === true")
     # Pause only after module startup: a frozen RAF can stall readiness polling.
     # Module startup can exceed a second on CI's first Chromium launch.
@@ -144,7 +144,7 @@ def test_header_geometry_at_each_host_width(page, width):
         assert dimensions[action]["h"] == 44
     assert dimensions["font"] == ("21px" if width < 360 else "23px")
     assert dimensions["weight"] == "800"
-    assert dimensions["version"] == "UI 1.0.0-beta010 · Интеграция 0.42.4"
+    assert dimensions["version"] == "UI 1.0.0-beta011 · Интеграция 0.42.4"
     assert dimensions["versionFits"]
     assert dimensions["refreshBg"] == "rgb(255, 255, 255)"
     assert dimensions["border"] == "16px"
@@ -494,8 +494,9 @@ def test_registered_native_diagnostics_on_phone_and_desktop(page):
     }""")
     diag = page.locator("nikas-device-availability-panel")
     diag.locator("nav").get_by_role("button", name="Проблемы").click()
-    assert diag.get_by_text("HA пометил недоступными").is_visible()
-    assert diag.get_by_text("Неизвестное состояние", exact=True).first.is_visible()
+    assert diag.get_by_text("Устройства с проблемными состояниями").is_visible()
+    assert diag.get_by_role("heading", name="Сущности без устройства").is_visible()
+    assert diag.get_by_text("1 неизвестно", exact=True).is_visible()
     page.get_by_role("button", name="Устройства").click()
     page.get_by_role("searchbox").fill("Датчик двери")
     assert diag.get_by_text("Дверь теплицы", exact=True).is_visible()
@@ -549,9 +550,9 @@ def test_registered_native_waits_for_exclusion_registries_at_cold_load(page):
     page.evaluate("""diagnostics.hass={...diagnostics.hass,devices:{tv:{labels:['watchdog_ignore']}}}""")
     diag.locator("nav").get_by_role("button", name="Проблемы").click()
     assert not warning.is_visible()
-    assert diag.locator(".problem-section .problem-count").all_text_contents() == ["1"]
-    assert diag.locator(".problem-section").get_by_text("Дверь", exact=True).is_visible()
-    assert diag.locator(".problem-reference").get_by_text("Телевизор", exact=True).is_visible()
+    assert diag.locator(".problem-standalone .problem-count").all_text_contents() == ["1"]
+    assert diag.locator(".problem-standalone summary").get_by_text("Дверь", exact=True).is_visible()
+    assert diag.locator(".problem-reference summary").get_by_text("Телевизор", exact=True).is_visible()
 
 
 def test_native_summary_header_uses_electricity_layout_and_functional_modes(page):
@@ -593,7 +594,7 @@ def test_native_summary_header_uses_electricity_layout_and_functional_modes(page
     assert phone.get_attribute("aria-pressed") == "true"
     assert diag.locator("nav").bounding_box()["y"] > diag.locator("main").bounding_box()["y"]
     hero.get_by_role("button", name="Проблемы").click()
-    assert diag.get_by_text("HA пометил недоступными").is_visible()
+    assert diag.get_by_role("heading", name="Сущности без устройства").is_visible()
     diag.locator("nav").get_by_role("button", name="Сводка").click()
     assert phone.get_attribute("aria-pressed") == "true"
     page.set_viewport_size({"width":1440,"height":852})
@@ -601,3 +602,77 @@ def test_native_summary_header_uses_electricity_layout_and_functional_modes(page
       .shadowRoot.querySelector('.native').dataset.mode === 'desktop'""")
     assert pc.get_attribute("aria-pressed") == "true"
     assert diag.locator("nav").bounding_box()["y"] < diag.locator("main").bounding_box()["y"]
+
+
+def test_native_problems_group_real_device_ids_and_keep_details_on_update(page):
+    page.set_viewport_size({"width": 320, "height": 740})
+    page.evaluate("""() => {
+      const current = document.querySelector('#host');
+      const p = document.createElement('nikas-device-availability-panel');
+      window.diagnostics = p;
+      window.fixture = {
+        connected:true,
+        states:{
+          'binary_sensor.door':{state:'unavailable',attributes:{friendly_name:'Контакт'}},
+          'sensor.door_battery':{state:'unavailable',attributes:{friendly_name:'Батарея'}},
+          'sensor.door_voltage':{state:'unknown',attributes:{friendly_name:'Напряжение'}},
+          'sensor.second':{state:'unavailable',attributes:{friendly_name:'Другой контакт'}},
+          'sensor.unassigned':{state:'unknown',attributes:{friendly_name:'Дверь в теплицу'}},
+          'sensor.reference':{state:'unavailable',attributes:{friendly_name:'Справочный параметр'}},
+          'sensor.only_reference':{state:'unavailable',attributes:{friendly_name:'Телевизор'}},
+        },
+        entities:{
+          'binary_sensor.door':{device_id:'door'},
+          'sensor.door_battery':{device_id:'door'},
+          'sensor.door_voltage':{device_id:'door'},
+          'sensor.second':{device_id:'different-door'},
+          'sensor.reference':{device_id:'door',labels:['watchdog_ignore']},
+          'sensor.only_reference':{device_id:'tv'},
+        },
+        devices:{door:{name_by_user:'Дверь в теплицу',area_id:'greenhouse'},
+          'different-door':{name:'Дверь в теплицу',area_id:'greenhouse'},
+          tv:{name:'Телевизор',labels:['watchdog_ignore']}},
+        areas:{greenhouse:{name:'17 - Теплица'}},
+      };
+      window.moreInfo = [];
+      p.addEventListener('hass-more-info', event => moreInfo.push(event.detail.entityId));
+      p.hass=fixture;
+      current.replaceChildren(p);
+    }""")
+    diag = page.locator("nikas-device-availability-panel")
+    diag.locator("nav").get_by_role("button", name="Проблемы").click()
+    door = diag.locator('details[data-key="problem-device:door"]')
+    assert door.count() == 1
+    assert diag.locator(".problem-section .problem-device").count() == 2  # same name, separate IDs
+    assert diag.locator(".problem-section .problem-count").inner_text() == "2"
+    assert diag.locator('details[data-key="problem-entity:sensor.unassigned"]').count() == 1
+    assert diag.locator(".problem-reference .problem-device").count() == 1
+    summary = door.locator("summary")
+    assert "17 - Теплица" in summary.inner_text()
+    assert "2 недоступно" in summary.inner_text()
+    assert "1 неизвестно" in summary.inner_text()
+    assert not door.get_by_text("Батарея", exact=True).is_visible()
+    assert door.evaluate("e=>e.scrollWidth <= e.clientWidth")
+    summary.focus()
+    page.keyboard.press("Enter")
+    assert door.get_by_text("Батарея", exact=True).is_visible()
+    assert door.get_by_text("Напряжение", exact=True).is_visible()
+    assert door.get_by_text("Справочный параметр", exact=True).is_visible()
+    door.locator('[data-entity="sensor.door_battery"]').click()
+    assert page.evaluate("moreInfo") == ["sensor.door_battery"]
+    # Highest severity changes while the device is open: keep the same card and state.
+    page.evaluate("""() => {
+      window.savedCard = diagnostics.shadowRoot.querySelector('[data-key="problem-device:door"]');
+      const states = {...fixture.states};
+      states['sensor.door_battery']={...states['sensor.door_battery'],state:'on'};
+      states['binary_sensor.door']={...states['binary_sensor.door'],state:'on'};
+      diagnostics.hass={...fixture,states};
+    }""")
+    assert door.evaluate("e=>e===window.savedCard && e.open")
+    assert "1 неизвестно" in summary.inner_text()
+    assert "недоступно" not in summary.inner_text()
+    assert door.locator('[data-entity="sensor.door_battery"]').count() == 0
+    assert door.get_by_text("Напряжение", exact=True).is_visible()
+    for width in (430, 1440):
+        page.set_viewport_size({"width":width,"height":852})
+        assert door.evaluate("e=>e.scrollWidth <= e.clientWidth")
