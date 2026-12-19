@@ -24,7 +24,7 @@ HTML = """<!doctype html><html lang="ru"><meta charset="utf-8">
 body{margin:0}#host{position:absolute;inset:0;overflow:hidden}
 ha-icon{display:inline-block}
 </style><div id="host"></div><script type="module">
-import {NikasDeviceAvailabilityPanel} from '/device-availability-panel.js?build=b009';
+import {NikasDeviceAvailabilityPanel} from '/device-availability-panel.js?build=b010';
 // Test-only icon host: production uses Home Assistant's registered ha-icon.
 customElements.define('ha-icon', class extends HTMLElement {
   static get observedAttributes(){return ['icon'];}
@@ -94,7 +94,7 @@ def page(browser):
     blob = "code => URL.createObjectURL(new Blob([code], {type:'text/javascript'}))"
     source = (FRONTEND / "device-availability-panel.js").read_text(encoding="utf-8")
     module_url = page.evaluate(blob, source)
-    page.set_content(HTML.replace('/device-availability-panel.js?build=b009', module_url))
+    page.set_content(HTML.replace('/device-availability-panel.js?build=b010', module_url))
     page.wait_for_function("window.ready === true")
     # Pause only after module startup: a frozen RAF can stall readiness polling.
     # Module startup can exceed a second on CI's first Chromium launch.
@@ -144,7 +144,7 @@ def test_header_geometry_at_each_host_width(page, width):
         assert dimensions[action]["h"] == 44
     assert dimensions["font"] == ("21px" if width < 360 else "23px")
     assert dimensions["weight"] == "800"
-    assert dimensions["version"] == "UI 1.0.0-beta009 · Интеграция 0.42.4"
+    assert dimensions["version"] == "UI 1.0.0-beta010 · Интеграция 0.42.4"
     assert dimensions["versionFits"]
     assert dimensions["refreshBg"] == "rgb(255, 255, 255)"
     assert dimensions["border"] == "16px"
@@ -493,7 +493,7 @@ def test_registered_native_diagnostics_on_phone_and_desktop(page):
       current.replaceChildren(p);
     }""")
     diag = page.locator("nikas-device-availability-panel")
-    page.get_by_role("button", name="Проблемы").click()
+    diag.locator("nav").get_by_role("button", name="Проблемы").click()
     assert diag.get_by_text("HA пометил недоступными").is_visible()
     assert diag.get_by_text("Неизвестное состояние", exact=True).first.is_visible()
     page.get_by_role("button", name="Устройства").click()
@@ -504,6 +504,9 @@ def test_registered_native_diagnostics_on_phone_and_desktop(page):
     diag.get_by_text("Уличное оборудование", exact=True).wait_for()
     for width in (320, 430, 1440):
         page.set_viewport_size({"width":width,"height":852})
+        page.wait_for_function("""mode => document.querySelector('nikas-device-availability-panel')
+          .shadowRoot.querySelector('.native').dataset.mode === mode""",
+          arg="phone" if width < 850 else "desktop")
         boxes = diag.evaluate("""e=> {
             const r=e.shadowRoot, n=r.querySelector('nav'), v=r.querySelector('main');
             return {nav: n.getBoundingClientRect().y, main: v.getBoundingClientRect().y,
@@ -532,7 +535,7 @@ def test_registered_native_waits_for_exclusion_registries_at_cold_load(page):
     warning = diag.get_by_text("Ярлыки ещё не загружены", exact=True)
     assert warning.is_visible()
     assert diag.locator(".stats .stat").count() == 1
-    page.get_by_role("button", name="Проблемы").click()
+    diag.locator("nav").get_by_role("button", name="Проблемы").click()
     assert warning.is_visible()
     assert diag.locator(".problem-count").count() == 0
     page.evaluate("""diagnostics.hass={...cold,entities:{
@@ -544,8 +547,57 @@ def test_registered_native_waits_for_exclusion_registries_at_cold_load(page):
     assert diag.get_by_text("Датчик без реестра", exact=True).is_visible()
     assert not diag.get_by_text("sensor.registry_only", exact=False).is_visible()
     page.evaluate("""diagnostics.hass={...diagnostics.hass,devices:{tv:{labels:['watchdog_ignore']}}}""")
-    page.get_by_role("button", name="Проблемы").click()
+    diag.locator("nav").get_by_role("button", name="Проблемы").click()
     assert not warning.is_visible()
     assert diag.locator(".problem-section .problem-count").all_text_contents() == ["1"]
     assert diag.locator(".problem-section").get_by_text("Дверь", exact=True).is_visible()
     assert diag.locator(".problem-reference").get_by_text("Телевизор", exact=True).is_visible()
+
+
+def test_native_summary_header_uses_electricity_layout_and_functional_modes(page):
+    page.evaluate("""() => {
+      const current = document.querySelector('#host');
+      const p = document.createElement('nikas-device-availability-panel');
+      window.diagnostics = p;
+      p.hass={connected:true,entities:{},devices:{},states:{'sensor.fixture':{state:'unavailable'}}};
+      current.replaceChildren(p);
+    }""")
+    diag = page.locator("nikas-device-availability-panel")
+    hero = diag.locator(".native-overview")
+    assert hero.get_by_role("heading", name="Состояние устройств").is_visible()
+    assert hero.get_by_role("img", name="Схема диагностики").is_visible()
+    phone = hero.get_by_role("button", name="Телефон")
+    pc = hero.get_by_role("button", name="ПК")
+    for button in (phone, pc):
+        assert not button.text_content().strip()
+        assert button.locator("ha-icon").count() == 1
+        assert button.bounding_box()["width"] >= 44
+        assert button.bounding_box()["height"] >= 44
+    assert phone.get_attribute("aria-pressed") == "true"
+    for width in (320, 430):
+        page.set_viewport_size({"width":width,"height":852})
+        measure = hero.evaluate("""h=>{
+          const title=h.querySelector('h2').getBoundingClientRect();
+          const art=h.querySelector('[role=img]').getBoundingClientRect();
+          const actions=h.querySelector('.overview-actions').getBoundingClientRect();
+          return {fit:h.scrollWidth<=h.clientWidth, title:title.right, artLeft:art.left,
+            artRight:art.right, controls:actions.left, width:art.width, height:art.height};
+        }""")
+        assert measure["fit"]
+        assert measure["title"] <= measure["artLeft"] < measure["artRight"] <= measure["controls"]
+        assert measure["width"] == measure["height"]
+    pc.click()
+    assert pc.get_attribute("aria-pressed") == "true"
+    assert diag.locator("nav").bounding_box()["y"] < diag.locator("main").bounding_box()["y"]
+    pc.click()
+    assert phone.get_attribute("aria-pressed") == "true"
+    assert diag.locator("nav").bounding_box()["y"] > diag.locator("main").bounding_box()["y"]
+    hero.get_by_role("button", name="Проблемы").click()
+    assert diag.get_by_text("HA пометил недоступными").is_visible()
+    diag.locator("nav").get_by_role("button", name="Сводка").click()
+    assert phone.get_attribute("aria-pressed") == "true"
+    page.set_viewport_size({"width":1440,"height":852})
+    page.wait_for_function("""() => document.querySelector('nikas-device-availability-panel')
+      .shadowRoot.querySelector('.native').dataset.mode === 'desktop'""")
+    assert pc.get_attribute("aria-pressed") == "true"
+    assert diag.locator("nav").bounding_box()["y"] < diag.locator("main").bounding_box()["y"]

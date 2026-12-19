@@ -387,7 +387,7 @@ function buildNativeAvailabilitySnapshot(hass) {
   };
 }
 
-export const UI_VERSION = "1.0.0-beta009";
+export const UI_VERSION = "1.0.0-beta010";
 const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 const escapeHtml = (value) => String(value ?? "")
@@ -576,10 +576,43 @@ function panelStyles() {
     @media(max-width:850px){.stats{grid-template-columns:repeat(3,1fr)}.groups{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1}.diag{grid-template-columns:1fr}}
     @media(max-width:560px){.content{padding:10px 9px 18px}.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr);gap:7px}.composition-row{grid-template-columns:1fr;gap:3px}.composition-detail{text-align:left}.groups{grid-template-columns:1fr}.controls{grid-template-columns:1fr;position:static}.controls input{grid-column:auto}.device{grid-template-columns:minmax(0,1fr)}.device-side{text-align:left}.condition-tags{justify-content:flex-start}}
     @container(max-width:400px){.tab span{font-size:10px}.tab ha-icon{--mdc-icon-size:24px}}
-    .native .title{background:color-mix(in srgb,#f5c443 9%,var(--card-background-color,#fff));border-color:color-mix(in srgb,#f5c443 25%,var(--divider-color,#d8d3cd))}
+    .native .title{background:color-mix(in srgb,#8a765e 10%,var(--card-background-color,#fff));border-color:color-mix(in srgb,#8a765e 22%,var(--divider-color,#d8d3cd))}
+    .native .header-action{border-radius:8px}.native .title:active{background:color-mix(in srgb,#8a765e 17%,var(--card-background-color,#fff))}
     .native .tab.active{background:color-mix(in srgb,#f5c443 24%,var(--card-background-color,#fff));color:var(--primary-text-color,#17191c);box-shadow:inset 0 0 0 1px var(--primary-text-color,#17191c)}
     .native .refresh.idle{color:inherit}.native .device-name,.native .device-sub{white-space:normal;overflow-wrap:anywhere}
-    @container(min-width:850px){.native nav{grid-row:2;padding:6px;max-width:1280px;width:100%;margin-inline:auto}.native.shell{grid-template-rows:calc(60px + env(safe-area-inset-top,0px)) 68px minmax(0,1fr)}.native .viewport{grid-row:3;grid-column:1}.native nav .tab{flex-direction:row;gap:8px}}
+    .native.shell[data-mode=desktop]{grid-template-rows:calc(60px + env(safe-area-inset-top,0px)) 68px minmax(0,1fr)}
+    .native[data-mode=desktop] nav{grid-row:2;padding:6px;max-width:1280px;width:100%;margin-inline:auto}
+    .native[data-mode=desktop] .viewport{grid-row:3;grid-column:1}
+    .native[data-mode=desktop] nav .tab{flex-direction:row;gap:8px}
+    .native .native-overview{--thumb:76px;grid-template-columns:minmax(0,1fr) var(--thumb) auto;gap:8px;padding:10px;overflow:hidden}
+    .native-overview h2{overflow-wrap:anywhere}.native-overview p{font-size:13px;margin:6px 0 0}
+    .overview-art{width:var(--thumb);aspect-ratio:1;display:grid;place-items:center;
+      padding:10px;border:1px solid var(--divider-color,#d8d3cd);border-radius:12px;
+      color:var(--secondary-text-color,#566475);background:color-mix(in srgb,#8a765e 9%,var(--card-background-color,#fff))}
+    .overview-art svg{width:100%;height:auto;max-height:100%}
+    .overview-actions,.overview-modes{display:flex;align-items:center;gap:6px}
+    .overview-actions button{height:44px;min-width:44px;border:1px solid var(--divider-color,#d8d3cd);border-radius:8px;
+      color:inherit;background:var(--card-background-color,#fff);cursor:pointer;padding:0 10px;
+      display:flex;align-items:center;justify-content:center;gap:5px;font-weight:750}
+    .overview-actions button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+    .overview-actions .overview-mode{width:44px;padding:0}
+    .overview-actions .overview-mode[aria-pressed=true]{border-color:currentColor;background:color-mix(in srgb,#f5c443 24%,var(--card-background-color,#fff))}
+    .overview-actions .overview-primary{background:#f5c443;color:#20262e;border-color:#f5c443;white-space:nowrap}
+    .native[data-mode=phone] .native-overview{--thumb:94px;grid-template-columns:minmax(0,1fr) var(--thumb) 94px}
+    .native[data-mode=phone] .overview-actions{width:94px;flex-direction:column;align-items:stretch}
+    .native[data-mode=phone] .overview-primary{padding:0 3px;font-size:12px}
+    .native[data-mode=phone] .overview-primary ha-icon{--mdc-icon-size:16px}
+    @container(max-width:620px){
+      .native .native-overview{--thumb:94px;grid-template-columns:minmax(0,1fr) var(--thumb) 94px;gap:6px}
+      .native .overview-actions{width:94px;flex-direction:column;align-items:stretch}
+      .native .overview-primary{padding:0 3px;font-size:12px}.native .overview-primary ha-icon{--mdc-icon-size:16px}
+      .native .native-overview h2{font-size:20px;line-height:1.13}
+      .native[data-mode=desktop] nav .tab{flex-direction:column;gap:2px}
+    }
+    @container(max-width:359px){
+      .native .native-overview,.native[data-mode=phone] .native-overview{--thumb:68px}
+      .native .native-overview h2{font-size:17px}
+    }
     @media(prefers-reduced-motion:reduce){.refresh.busy ha-icon{animation:none}}
   `;
 }
@@ -723,6 +756,12 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
     content.addEventListener("click", event => {
       const device = event.target.closest?.(".device[data-entity]");
       if (device) dispatchMoreInfo(this, device.dataset.entity);
+      else if (event.target.closest?.("#diagnostic-problems")) {
+        this._activateTab("problems");
+        this.shadowRoot.querySelector('nav [data-tab="problems"]')?.focus({preventScroll:true});
+      } else if (event.target.closest?.(".overview-mode")) {
+        this._selectLayout(event.target.closest(".overview-mode").dataset.layout);
+      }
       else if (event.target.closest?.("#open-integration")) navigatePanel("/config/integrations");
       else if (event.target.closest?.("#retry-labels")) this._loadLabels();
     });
@@ -770,7 +809,7 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
   _patchActiveView(telemetry = false) {
     const content = this.shadowRoot.getElementById("content");
     if (!content) return;
-    if (this._native && ["waiting","disconnected"].includes(this._snapshot.status)) {
+    if (this._native && this._activeTab !== "summary" && ["waiting","disconnected"].includes(this._snapshot.status)) {
       this._patchViewMarkup(content,this._nativeEmpty(),telemetry);
       return;
     }
@@ -784,16 +823,17 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
   _renderSummary(content, telemetry = false) {
     const snapshot = this._snapshot;
     if (this._native) {
+      const hero = this._overviewMarkup();
       if (["waiting","disconnected"].includes(snapshot.status)) {
-        this._patchViewMarkup(content,this._nativeEmpty(),telemetry);return;
+        this._patchViewMarkup(content,hero+this._nativeEmpty(),telemetry);return;
       }
       const t = snapshot.totals;
       if (snapshot.status === "registry_pending") {
-        this._patchViewMarkup(content,`${this._registryWarning()}<section class="stats">${this._stat("Состояний получено",t.total)}</section>`,telemetry);
+        this._patchViewMarkup(content,`${hero}${this._registryWarning()}<section class="stats">${this._stat("Состояний получено",t.total)}</section>`,telemetry);
         return;
       }
       this._patchViewMarkup(content,`
-        <section class="hero muted"><div class="hero-status"><div class="hero-icon"><ha-icon icon="mdi:stethoscope"></ha-icon></div><div><h2>Диагностика устройств</h2><p>Состояния сущностей Home Assistant, не проверка питания или сети.</p></div></div></section>
+        ${hero}
         <section class="stats">${this._stat("Всего",t.total)}${this._stat("Доступно",t.online)}${this._stat("Недоступно",t.offline)}${this._stat("Неизвестно",t.unknown)}${this._stat("Справочно",snapshot.composition.non_essential)}</section>
         <h2 class="section-title">По помещениям</h2><section class="groups" data-key="groups">${snapshot.groups.map(group=>this._groupCard(group)).join("")}</section>`, telemetry);
       return;
@@ -1050,6 +1090,56 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
 }
 
 export class NikasDeviceDiagnosticsPanel extends NikasDeviceAvailabilityPanel {
+  constructor() {
+    super();
+    this._layoutOverride = null;
+    this._layoutObserver = typeof ResizeObserver === "function"
+      ? new ResizeObserver(() => this._syncLayout()) : null;
+  }
+  connectedCallback() {
+    super.connectedCallback();
+    this._syncLayout();
+    this._layoutObserver?.observe(this);
+  }
+  disconnectedCallback() {
+    this._layoutObserver?.disconnect();
+    super.disconnectedCallback();
+  }
+  _effectiveLayout() {
+    return this._layoutOverride || (this.clientWidth >= 850 ? "desktop" : "phone");
+  }
+  _selectLayout(layout) {
+    if (!["phone","desktop"].includes(layout)) return;
+    this._layoutOverride = this._layoutOverride === layout ? null : layout;
+    this._syncLayout();
+  }
+  _syncLayout() {
+    const mode = this._effectiveLayout();
+    const shell = this.shadowRoot.querySelector(".native");
+    if (shell) shell.dataset.mode = mode;
+    this.shadowRoot.querySelectorAll(".overview-mode").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.layout === mode));
+    });
+  }
+  _overviewMarkup() {
+    const mode = this._effectiveLayout();
+    return `<section class="hero native-overview" data-key="overview-header">
+      <div><h2>Состояние устройств</h2><p>Данные Home Assistant</p></div>
+      <div class="overview-art" role="img" aria-label="Схема диагностики">
+        <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="10" y="12" width="38" height="43" rx="6"/><path d="M22 12V8h14v4M17 33h7l4-8 5 15 4-7h6"/>
+          <circle cx="47" cy="45" r="9" fill="#efeae3"/><path d="m53 52 6 6"/>
+        </svg>
+      </div>
+      <div class="overview-actions">
+        <button id="diagnostic-problems" class="overview-primary" type="button"><ha-icon icon="mdi:alert-circle-outline" aria-hidden="true"></ha-icon><span>Проблемы</span></button>
+        <div class="overview-modes" role="group" aria-label="Вид панели">
+          <button type="button" class="overview-mode" data-layout="phone" aria-label="Телефон" title="Телефон" aria-pressed="${mode==="phone"}"><ha-icon icon="mdi:cellphone" aria-hidden="true"></ha-icon></button>
+          <button type="button" class="overview-mode" data-layout="desktop" aria-label="ПК" title="ПК" aria-pressed="${mode==="desktop"}"><ha-icon icon="mdi:monitor" aria-hidden="true"></ha-icon></button>
+        </div>
+      </div>
+    </section>`;
+  }
   get _native() { return true; }
   get _title() { return "Диагностика устройств"; }
   get _shortTitle() { return "Диагностика"; }
