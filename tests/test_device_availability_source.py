@@ -31,8 +31,8 @@ def test_committed_panel_is_the_deterministic_standalone_bundle():
 
 
 def test_panel_version_and_loading_key():
-    assert 'UI_VERSION = "1.0.0-beta010"' in BUNDLE.read_text(encoding="utf-8")
-    assert constants()["DEVICE_AVAILABILITY_PANEL_BUILD"] == "b010"
+    assert 'UI_VERSION = "1.0.0-beta011"' in BUNDLE.read_text(encoding="utf-8")
+    assert constants()["DEVICE_AVAILABILITY_PANEL_BUILD"] == "b011"
     assert constants()["INTEGRATION_VERSION"] == "0.42.4"
 
 

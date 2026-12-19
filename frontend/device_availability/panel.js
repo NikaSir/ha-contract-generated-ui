@@ -2,11 +2,12 @@ import {
   buildAvailabilitySnapshot,
   buildNativeAvailabilitySnapshot,
   buildAvailabilityProblemGroups,
+  buildNativeProblemDevices,
   buildAvailabilityLabelGroups,
   filterAvailabilityItems,
 } from "../../custom_components/contract_generated_ui/frontend/device-availability-model.js";
 
-export const UI_VERSION = "1.0.0-beta010";
+export const UI_VERSION = "1.0.0-beta011";
 const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 const escapeHtml = (value) => String(value ?? "")
@@ -107,6 +108,8 @@ function patchWorkNode(current, next, telemetry) {
   if (focused && current.localName === "select") return;
   for (const attribute of [...current.attributes]) {
     if (focused && current.localName === "input" && attribute.name === "value") continue;
+    // A disclosure belongs to the reader, not the incoming telemetry.
+    if (attribute.name === "open" && current.matches("details.problem-device")) continue;
     if (!next.hasAttribute(attribute.name)) current.removeAttribute(attribute.name);
   }
   for (const attribute of [...next.attributes]) {
@@ -190,6 +193,18 @@ function panelStyles() {
     .controls{padding:10px;display:grid;grid-template-columns:minmax(220px,1fr) 220px 220px;gap:8px;position:sticky;top:0;z-index:2}.controls input,.controls select{height:44px;border:1px solid var(--divider-color,#dfe3e8);border-radius:14px;background:var(--card-background-color,#fff);color:inherit;padding:0 13px;min-width:0}
     .device-list{display:grid;gap:8px;margin-top:10px}.device{width:100%;padding:13px 14px;border:1px solid var(--divider-color,#dfe3e8);border-radius:17px;background:var(--card-background-color,#fff);color:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;text-align:left;cursor:pointer}.device-main{min-width:0;display:grid;gap:4px}.device-name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.device-sub{display:block;color:var(--secondary-text-color,#68737d);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.device-side{text-align:right}.device-side .pill{display:inline-block}.health{display:block;margin-top:5px;font-size:12px;color:var(--secondary-text-color,#68737d)}
     .problem-section{margin-top:16px}.problem-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 3px 8px}.problem-heading h2{margin:0;font-size:16px}.problem-count{min-width:28px;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--status-color) 13%,transparent);color:var(--status-color);font-size:12px;font-weight:800;text-align:center}.problem-section .device-list{margin-top:0}.problem-reference{margin-top:20px;padding-top:3px;border-top:1px solid color-mix(in srgb,var(--divider-color,#dfe3e8) 82%,transparent)}.condition-tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;margin-top:6px}.condition-tag{padding:3px 7px;border-radius:999px;background:color-mix(in srgb,var(--status-color) 11%,transparent);color:var(--status-color);font-size:11px;font-weight:700}
+    .problem-note{margin:0 3px 8px;font-size:12px;color:var(--secondary-text-color,#68737d)}
+    .problem-standalone{margin-top:16px}
+    .problem-device{min-width:0;background:var(--card-background-color,#fff);border:1px solid var(--divider-color,#dfe3e8);border-radius:16px}
+    .problem-device summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center;padding:11px 14px;cursor:pointer;border-radius:16px}
+    .problem-device summary::-webkit-details-marker{display:none}.problem-device summary:focus-visible{outline:2px solid var(--primary-color,#03a9d9);outline-offset:-3px}
+    .problem-caption{display:grid;gap:3px;overflow-wrap:anywhere}.problem-caption small{font-size:12px;color:var(--secondary-text-color,#68737d)}
+    .problem-chevron{--mdc-icon-size:20px;color:var(--secondary-text-color,#68737d)}.problem-device[open] .problem-chevron{transform:rotate(180deg)}
+    .problem-badges{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}
+    .problem-details{display:grid;gap:6px;margin:0 10px 10px;padding-top:8px;border-top:1px solid var(--divider-color,#dfe3e8)}
+    .problem-details h3{margin:4px 3px 0;font-size:12px;color:var(--secondary-text-color,#68737d)}
+    .problem-details .device{padding:9px 10px;border-radius:10px}
+    .problem-details .device-side{max-width:180px}.problem-details .pill{white-space:normal}
     .problem-data-warning{padding:14px 16px;margin-bottom:16px;border-color:color-mix(in srgb,var(--status-color) 35%,var(--divider-color,#dfe3e8));background:color-mix(in srgb,var(--status-color) 7%,var(--card-background-color,#fff))}.problem-data-warning h2{margin:0;font-size:16px;color:var(--status-color)}.problem-data-warning p{margin:5px 0 0;color:var(--secondary-text-color,#68737d);font-size:13px}
     .diag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.diag .card{padding:17px}.diag h3{margin:0 0 12px}.diag-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--divider-color,#dfe3e8) 65%,transparent)}.diag-row:last-child{border:0}.diag-row span{color:var(--secondary-text-color,#68737d)}code{word-break:break-all;font-size:12px}
     @media(max-width:850px){.stats{grid-template-columns:repeat(3,1fr)}.groups{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1}.diag{grid-template-columns:1fr}}
@@ -198,6 +213,14 @@ function panelStyles() {
     .native .title{background:color-mix(in srgb,#8a765e 10%,var(--card-background-color,#fff));border-color:color-mix(in srgb,#8a765e 22%,var(--divider-color,#d8d3cd))}
     .native .header-action{border-radius:8px}.native .title:active{background:color-mix(in srgb,#8a765e 17%,var(--card-background-color,#fff))}
     .native .tab.active{background:color-mix(in srgb,#f5c443 24%,var(--card-background-color,#fff));color:var(--primary-text-color,#17191c);box-shadow:inset 0 0 0 1px var(--primary-text-color,#17191c)}
+    .native[data-mode=phone] nav .tab{height:52px;padding:3px 1px;border:1px solid var(--divider-color,#dfe3e8);border-radius:8px;background:var(--card-background-color,#fff);color:var(--primary-text-color,#17191c)}
+    .native[data-mode=phone] nav .tab.active{border-color:var(--primary-text-color,#17191c);background:color-mix(in srgb,#f5c443 24%,var(--card-background-color,#fff));box-shadow:none}
+    .native[data-mode=phone] nav .tab span{font-size:clamp(9px,2.7cqi,12px);line-height:1.2;letter-spacing:-.12px}
+    .native[data-mode=phone] nav .tab ha-icon{--mdc-icon-size:clamp(19px,5.5cqi,25px)}
+    .native[data-mode=phone] .native-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .native[data-mode=phone] .native-stats .stat{padding:9px 8px;border-radius:12px}
+    .native[data-mode=phone] .native-stats .stat:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:7px;padding:5px 8px;background:transparent}
+    .native[data-mode=phone] .native-stats .stat:last-child b{font-size:16px}
     .native .refresh.idle{color:inherit}.native .device-name,.native .device-sub{white-space:normal;overflow-wrap:anywhere}
     .native.shell[data-mode=desktop]{grid-template-rows:calc(60px + env(safe-area-inset-top,0px)) 68px minmax(0,1fr)}
     .native[data-mode=desktop] nav{grid-row:2;padding:6px;max-width:1280px;width:100%;margin-inline:auto}
@@ -453,7 +476,7 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
       }
       this._patchViewMarkup(content,`
         ${hero}
-        <section class="stats">${this._stat("Всего",t.total)}${this._stat("Доступно",t.online)}${this._stat("Недоступно",t.offline)}${this._stat("Неизвестно",t.unknown)}${this._stat("Справочно",snapshot.composition.non_essential)}</section>
+        <section class="stats native-stats">${this._stat("Всего",t.total)}${this._stat("Доступно",t.online)}${this._stat("Недоступно",t.offline)}${this._stat("Неизвестно",t.unknown)}${this._stat("Справочно",snapshot.composition.non_essential)}</section>
         <h2 class="section-title">По помещениям</h2><section class="groups" data-key="groups">${snapshot.groups.map(group=>this._groupCard(group)).join("")}</section>`, telemetry);
       return;
     }
@@ -517,15 +540,17 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
       this._patchViewMarkup(content, `<div class="empty"><ha-icon icon="mdi:shield-off-outline"></ha-icon><h2>Entity Availability не обнаружена</h2><p>Установите или запустите интеграцию и создайте группы контролируемых сущностей.</p><button id="open-integration">Открыть интеграции</button></div>`, telemetry);
       return;
     }
+    if (this._native) {
+      this._renderNativeProblems(content, telemetry);
+      return;
+    }
     const grouped = buildAvailabilityProblemGroups(this._snapshot);
     const unavailableCount = this._snapshot.diagnostics.unavailableSources.length;
     const dataWarning = unavailableCount
       ? `<section class="card problem-data-warning warn"><h2>Есть источники без данных</h2><p>${unavailableCount} ${unavailableCount === 1 ? "группа не передаёт" : "группы не передают"} актуальное состояние. Известные проблемы показаны ниже.</p></section>`
       : "";
     if (!grouped.essential.length && !grouped.nonEssential.length) {
-      this._patchViewMarkup(content, dataWarning || (this._native
-        ? '<div class="empty"><h2>Нет недоступных или неизвестных состояний в списке</h2><p>Это не подтверждает связь с каждым устройством.</p></div>'
-        : `<div class="empty"><ha-icon icon="mdi:shield-check-outline"></ha-icon><h2>Проблемных устройств нет</h2><p>Все контролируемые устройства работают без замечаний.</p></div>`), telemetry);
+      this._patchViewMarkup(content, dataWarning || `<div class="empty"><ha-icon icon="mdi:shield-check-outline"></ha-icon><h2>Проблемных устройств нет</h2><p>Все контролируемые устройства работают без замечаний.</p></div>`, telemetry);
       return;
     }
     const essential = grouped.essential.map(group => this._problemSection(group)).join("");
@@ -536,9 +561,40 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
     this._patchViewMarkup(content, `${dataWarning}${essential}${reference}`, telemetry);
   }
 
+  _renderNativeProblems(content, telemetry) {
+    const {devices, standalone, reference} = buildNativeProblemDevices(this._snapshot);
+    if (!devices.length && !standalone.length && !reference.length) {
+      this._patchViewMarkup(content, '<div class="empty"><h2>Нет недоступных или неизвестных состояний в списке</h2><p>Это не подтверждает связь с каждым устройством.</p></div>', telemetry);
+      return;
+    }
+    const section = (key, title, groups, style, note = "") => groups.length
+      ? `<section class="${style}" data-key="native-problems:${key}"><div class="problem-heading"><h2>${title}</h2><span class="problem-count">${groups.length}</span></div>${note ? `<p class="problem-note">${note}</p>` : ""}<div class="device-list">${groups.map(group => this._problemDeviceCard(group)).join("")}</div></section>`
+      : "";
+    this._patchViewMarkup(content,
+      section("devices", "Устройства с проблемными состояниями", devices, "problem-section bad",
+        "По состояниям сущностей в Home Assistant, не по питанию или связи.") +
+      section("standalone", "Сущности без устройства", standalone, "problem-standalone warn") +
+      section("reference", "Не влияют на общий статус", reference, "problem-reference muted"), telemetry);
+  }
+
+  _problemDeviceCard(group) {
+    const badges = [
+      group.offline ? `<span class="pill bad">${group.offline} недоступно</span>` : "",
+      group.unknown ? `<span class="pill warn">${group.unknown} неизвестно</span>` : "",
+      !group.items.length ? `<span class="pill muted">Справочно: ${group.reference.length}</span>` : "",
+    ].join("");
+    return `<details class="problem-device" data-key="${escapeHtml(group.key)}"><summary>
+      <span class="problem-caption"><strong>${escapeHtml(group.name)}</strong><small>${escapeHtml(group.place)}</small></span>
+      <ha-icon class="problem-chevron" icon="mdi:chevron-down" aria-hidden="true"></ha-icon>
+      <span class="problem-badges">${badges}</span>
+      </summary><div class="problem-details">${group.items.map(item => this._deviceRow(item, true, true)).join("")}
+      ${group.reference.length ? `<h3>Справочно</h3>${group.reference.map(item => this._deviceRow(item, true, true)).join("")}` : ""}
+      </div></details>`;
+  }
+
   _problemSection(group) {
     const [label, tone] = CONDITION[group.condition] || CONDITION.no_data;
-    const heading = group.condition === "offline" ? (this._native ? "HA пометил недоступными" : "Недоступны / нет связи") : label;
+    const heading = group.condition === "offline" ? "Недоступны / нет связи" : label;
     return `<section class="problem-section ${tone}" data-key="problem:${escapeHtml(group.condition)}"><div class="problem-heading"><h2>${heading}</h2><span class="problem-count">${group.items.length}</span></div><div class="device-list" data-key="problem-list:${escapeHtml(group.condition)}">${group.items.map(item => this._deviceRow(item, true)).join("")}</div></section>`;
   }
 
@@ -577,7 +633,7 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
     this._patchViewMarkup(content, sections || `<div class="empty"><h2>Контролируемых сущностей нет</h2></div>`, telemetry);
   }
 
-  _deviceRow(item, showAllConditions = false) {
+  _deviceRow(item, showAllConditions = false, compact = false) {
     const [label,tone] = CONDITION[item.condition] || CONDITION.no_data;
     const details = [];
     if (item.battery !== null) details.push(`АКБ ${item.battery}%`);
@@ -592,7 +648,7 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
         return `<span class="condition-tag ${secondaryTone}">${secondaryLabel}</span>`;
       }).join("")
       : "";
-    return `<button class="device" data-key="device:${escapeHtml(item.group)}:${escapeHtml(item.entityId)}" data-entity="${escapeHtml(item.entityId)}"><span class="device-main"><span class="device-name">${escapeHtml(item.name)}</span><span class="device-sub">${escapeHtml(item.groupName)} · ${item.deviceName ? `${escapeHtml(item.deviceName)} · ` : ""}${escapeHtml(item.entityId)}</span></span><span class="device-side ${tone}"><span class="pill">${label}</span>${secondary ? `<span class="condition-tags">${secondary}</span>` : ""}<span class="health">${details.join(" · ") || " "}</span></span></button>`;
+    return `<button class="device" data-key="device:${escapeHtml(item.group)}:${escapeHtml(item.entityId)}" data-entity="${escapeHtml(item.entityId)}"><span class="device-main"><span class="device-name">${escapeHtml(item.name)}</span><span class="device-sub">${compact ? "" : `${escapeHtml(item.groupName)} · ${item.deviceName ? `${escapeHtml(item.deviceName)} · ` : ""}`}${escapeHtml(item.entityId)}</span></span><span class="device-side ${tone}"><span class="pill">${label}</span>${secondary ? `<span class="condition-tags">${secondary}</span>` : ""}<span class="health">${details.join(" · ") || " "}</span></span></button>`;
   }
 
   _renderDiagnostics(content, telemetry = false) {

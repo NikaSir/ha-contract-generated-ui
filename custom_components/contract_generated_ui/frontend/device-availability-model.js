@@ -256,6 +256,35 @@ export function buildAvailabilityProblemGroups(snapshot) {
   return grouped;
 }
 
+/** Group native problem rows by registry identity, never by display name. */
+export function buildNativeProblemDevices(snapshot) {
+  const groups = new Map();
+  for (const item of snapshot?.items || []) {
+    if (!["offline", "unknown"].includes(item.condition)) continue;
+    const key = item.deviceId ? `problem-device:${item.deviceId}` : `problem-entity:${item.entityId}`;
+    if (!groups.has(key)) groups.set(key, {
+      key, deviceId: item.deviceId, name: item.deviceName || item.name,
+      deviceArea: item.deviceArea, items: [], reference: [], offline: 0, unknown: 0,
+    });
+    const group = groups.get(key);
+    if (item.nonEssential) group.reference.push(item);
+    else {
+      group.items.push(item);
+      group[item.condition] += 1;
+    }
+  }
+  const result = { devices: [], standalone: [], reference: [] };
+  for (const group of groups.values()) {
+    const rooms = [...new Set([...group.items, ...group.reference].map(item => item.groupName))];
+    group.place = group.deviceArea || rooms.sort((a, b) => a.localeCompare(b, "ru")).join(", ");
+    result[group.items.length ? (group.deviceId ? "devices" : "standalone") : "reference"].push(group);
+  }
+  for (const bucket of Object.values(result)) bucket.sort((a, b) =>
+    Number(b.offline > 0) - Number(a.offline > 0)
+    || a.name.localeCompare(b.name, "ru") || a.key.localeCompare(b.key));
+  return result;
+}
+
 export function buildAvailabilityLabelGroups(snapshot, registries = {}) {
   const labels = Array.isArray(registries?.labels) ? registries.labels : [];
   const rawEntities = registries?.entities?.entities ?? registries?.entities;
@@ -357,6 +386,8 @@ export function buildNativeAvailabilitySnapshot(hass) {
     items.push({
       entityId, memberEntityIds: [entityId],
       name: attributes.friendly_name || entity?.name || entityId,
+      deviceId: typeof entity?.device_id === "string" ? entity.device_id : null,
+      deviceArea: areas[device?.area_id]?.name || "",
       deviceName: device?.name_by_user || device?.name || "",
       platform: typeof entity?.platform === "string" ? entity.platform : "",
       group: areaId, groupName, condition, conditions: [condition], nonEssential,
