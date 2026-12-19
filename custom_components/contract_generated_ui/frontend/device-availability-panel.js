@@ -304,13 +304,90 @@ function filterAvailabilityItems(
     if (group !== "all" && item.group !== group) return false;
     if (condition !== "all" && item.condition !== condition) return false;
     if (!needle) return true;
-    return `${item.name} ${item.entityId} ${item.groupName}`
+    return `${item.name} ${item.entityId} ${item.groupName} ${item.deviceName || ""} ${item.platform || ""}`
       .toLocaleLowerCase("ru")
       .includes(needle);
   });
 }
 
-export const UI_VERSION = "1.0.0-beta008";
+/** Diagnostics use the HA frontend's permission-filtered states, not group summaries. */
+function buildNativeAvailabilitySnapshot(hass) {
+  const states = asObject(hass?.states);
+  const entities = asObject(hass?.entities);
+  const devices = asObject(hass?.devices);
+  const areas = asObject(hass?.areas);
+  const connected = hass?.connected !== false;
+  const registryReady = Boolean(hass?.entities && hass?.devices);
+  const items = [];
+  const groupMap = new Map();
+  const totals = { total: 0, online: 0, offline: 0, unknown: 0 };
+  const composition = {
+    essential: 0, non_essential: 0, suppressed: 0,
+    non_essential_online: 0, non_essential_offline: 0, non_essential_suppressed: 0,
+  };
+  if (connected) for (const [entityId, live] of Object.entries(states)) {
+    const entity = entities[entityId];
+    const device = devices[entity?.device_id];
+    if (GROUP_SUMMARY.test(entityId) || entity?.disabled_by || entity?.hidden_by
+        || entity?.hidden || device?.disabled_by || typeof live?.state !== "string") continue;
+    const attributes = asObject(live.attributes);
+    const nonEssential = [entity?.labels, device?.labels].some(labels =>
+      asList(labels).includes("watchdog_ignore"));
+    const condition = live.state === "unavailable" ? "offline"
+      : live.state === "unknown" || !live.state ? "unknown" : "online";
+    const areaId = entity?.area_id ?? device?.area_id ?? "__no_area__";
+    const groupName = areas[areaId]?.name || "Без помещения";
+    const group = groupMap.get(areaId) ?? {
+      slug: areaId, name: groupName, online: 0, offline: 0, unknown: 0,
+      nonEssential: 0, nonEssentialOnline: 0, nonEssentialOffline: 0,
+      nonEssentialSuppressed: 0, stale: 0, lowBattery: 0, poorSignal: 0,
+    };
+    groupMap.set(areaId, group);
+    if (!nonEssential) {
+      totals[condition] += 1;
+      group[condition] += 1;
+      composition.essential += 1;
+    } else {
+      composition.non_essential += 1;
+      group.nonEssential += 1;
+      if (condition === "online") {group.nonEssentialOnline += 1;composition.non_essential_online += 1;}
+      if (condition === "offline") {group.nonEssentialOffline += 1;composition.non_essential_offline += 1;}
+    }
+    const numeric = condition === "online" && live.state.trim() && Number.isFinite(Number(live.state))
+      ? Number(live.state) : null;
+    items.push({
+      entityId, memberEntityIds: [entityId],
+      name: attributes.friendly_name || entity?.name || entityId,
+      deviceName: device?.name_by_user || device?.name || "",
+      platform: typeof entity?.platform === "string" ? entity.platform : "",
+      group: areaId, groupName, condition, conditions: [condition], nonEssential,
+      battery: attributes.device_class === "battery" && attributes.unit_of_measurement === "%"
+        && numeric !== null && numeric >= 0 && numeric <= 100 ? numeric : null,
+      signal: attributes.device_class === "signal_strength" && numeric !== null
+        && typeof attributes.unit_of_measurement === "string"
+        ? {value: numeric, unit: attributes.unit_of_measurement} : null,
+      offlineSince: condition === "offline" ? live.last_changed : null,
+      lastSeen: live.last_updated,
+    });
+  }
+  totals.total = items.length;
+  const groups = [...groupMap.values()].map(group => ({
+    ...group, condition: group.offline || group.unknown ? "problem" : group.online ? "healthy" : "reference_only",
+  })).sort((a, b) => Number(b.condition === "problem") - Number(a.condition === "problem")
+    || a.name.localeCompare(b.name, "ru"));
+  items.sort((a, b) => CONDITION_WEIGHT[a.condition] - CONDITION_WEIGHT[b.condition]
+    || String(a.name).localeCompare(String(b.name), "ru"));
+  return {
+    status: !connected ? "disconnected" : !items.length ? "waiting"
+      : !registryReady ? "registry_pending"
+      : !composition.essential ? "reference_only"
+      : totals.offline || totals.unknown ? "problem" : "healthy",
+    totals, composition, groups, items,
+    diagnostics: {unavailableSources: [], registryReady},
+  };
+}
+
+export const UI_VERSION = "1.0.0-beta009";
 const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 const escapeHtml = (value) => String(value ?? "")
@@ -499,6 +576,10 @@ function panelStyles() {
     @media(max-width:850px){.stats{grid-template-columns:repeat(3,1fr)}.groups{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1}.diag{grid-template-columns:1fr}}
     @media(max-width:560px){.content{padding:10px 9px 18px}.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr);gap:7px}.composition-row{grid-template-columns:1fr;gap:3px}.composition-detail{text-align:left}.groups{grid-template-columns:1fr}.controls{grid-template-columns:1fr;position:static}.controls input{grid-column:auto}.device{grid-template-columns:minmax(0,1fr)}.device-side{text-align:left}.condition-tags{justify-content:flex-start}}
     @container(max-width:400px){.tab span{font-size:10px}.tab ha-icon{--mdc-icon-size:24px}}
+    .native .title{background:color-mix(in srgb,#f5c443 9%,var(--card-background-color,#fff));border-color:color-mix(in srgb,#f5c443 25%,var(--divider-color,#d8d3cd))}
+    .native .tab.active{background:color-mix(in srgb,#f5c443 24%,var(--card-background-color,#fff));color:var(--primary-text-color,#17191c);box-shadow:inset 0 0 0 1px var(--primary-text-color,#17191c)}
+    .native .refresh.idle{color:inherit}.native .device-name,.native .device-sub{white-space:normal;overflow-wrap:anywhere}
+    @container(min-width:850px){.native nav{grid-row:2;padding:6px;max-width:1280px;width:100%;margin-inline:auto}.native.shell{grid-template-rows:calc(60px + env(safe-area-inset-top,0px)) 68px minmax(0,1fr)}.native .viewport{grid-row:3;grid-column:1}.native nav .tab{flex-direction:row;gap:8px}}
     @media(prefers-reduced-motion:reduce){.refresh.busy ha-icon{animation:none}}
   `;
 }
@@ -509,7 +590,7 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._hass = null;
     this._panel = null;
-    this._snapshot = buildAvailabilitySnapshot({});
+    this._snapshot = this._readSnapshot(null);
     this._snapshotSignature = JSON.stringify(this._snapshot);
     this._activeTab = "summary";
     this._query = "";
@@ -531,7 +612,7 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
     const registryAccessBecameAvailable = typeof this._hass?.callWS !== "function"
       && typeof value?.callWS === "function";
     this._hass = value;
-    const snapshot = buildAvailabilitySnapshot(value?.states || {});
+    const snapshot = this._readSnapshot(value);
     const signature = JSON.stringify(snapshot);
     if (signature !== this._snapshotSignature) {
       this._snapshot = snapshot;
@@ -541,6 +622,11 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
     if (registryAccessBecameAvailable && this._activeTab === "labels") this._loadLabels();
   }
   get hass() { return this._hass; }
+  _readSnapshot(hass) { return buildAvailabilitySnapshot(hass?.states || {}); }
+  get _native() { return false; }
+  _requestRefresh() { return refreshAvailabilitySources(this._hass, this._snapshot); }
+  get _title() { return "Доступность устройств"; }
+  get _shortTitle() { return "Доступность"; }
   set panel(value) {
     this._panel = value;
     if (this._shellRendered) this._patchVersionSubtitle();
@@ -576,11 +662,11 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
   _renderShell() {
     this.shadowRoot.innerHTML = `
       <style>${panelStyles()}</style>
-      <div class="shell">
+      <div class="shell ${this._native ? "native" : ""}">
         <header aria-label="Верхнее меню">
           <button id="menu" type="button" class="header-action menu" title="Меню Home Assistant" aria-label="Меню Home Assistant"><ha-icon icon="mdi:menu" aria-hidden="true"></ha-icon></button>
-          <button id="title" type="button" class="title" title="Доступность устройств — обзор Home Assistant" aria-label="Доступность устройств. Вернуться в обзор Home Assistant">
-            <span class="title-heading"><strong><span class="title-full">Доступность устройств</span><span class="title-compact" aria-hidden="true">Доступность</span></strong></span><small>${escapeHtml(this._versionSubtitle())}</small>
+          <button id="title" type="button" class="title" title="${this._title} · обзор Home Assistant" aria-label="${this._title}. Вернуться в обзор Home Assistant">
+            <span class="title-heading"><strong><span class="title-full">${this._title}</span><span class="title-compact" aria-hidden="true">${this._shortTitle}</span></strong></span><small>${escapeHtml(this._versionSubtitle())}</small>
           </button>
           <button id="refresh" type="button" class="header-action refresh idle" title="Обновить" aria-label="Обновить" aria-busy="false"><ha-icon icon="mdi:refresh" aria-hidden="true"></ha-icon></button>
         </header>
@@ -684,6 +770,10 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
   _patchActiveView(telemetry = false) {
     const content = this.shadowRoot.getElementById("content");
     if (!content) return;
+    if (this._native && ["waiting","disconnected"].includes(this._snapshot.status)) {
+      this._patchViewMarkup(content,this._nativeEmpty(),telemetry);
+      return;
+    }
     if (this._activeTab === "problems") this._renderProblems(content, telemetry);
     else if (this._activeTab === "devices") this._renderDevices(content, telemetry);
     else if (this._activeTab === "labels") this._renderLabels(content, telemetry);
@@ -693,6 +783,21 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
 
   _renderSummary(content, telemetry = false) {
     const snapshot = this._snapshot;
+    if (this._native) {
+      if (["waiting","disconnected"].includes(snapshot.status)) {
+        this._patchViewMarkup(content,this._nativeEmpty(),telemetry);return;
+      }
+      const t = snapshot.totals;
+      if (snapshot.status === "registry_pending") {
+        this._patchViewMarkup(content,`${this._registryWarning()}<section class="stats">${this._stat("Состояний получено",t.total)}</section>`,telemetry);
+        return;
+      }
+      this._patchViewMarkup(content,`
+        <section class="hero muted"><div class="hero-status"><div class="hero-icon"><ha-icon icon="mdi:stethoscope"></ha-icon></div><div><h2>Диагностика устройств</h2><p>Состояния сущностей Home Assistant, не проверка питания или сети.</p></div></div></section>
+        <section class="stats">${this._stat("Всего",t.total)}${this._stat("Доступно",t.online)}${this._stat("Недоступно",t.offline)}${this._stat("Неизвестно",t.unknown)}${this._stat("Справочно",snapshot.composition.non_essential)}</section>
+        <h2 class="section-title">По помещениям</h2><section class="groups" data-key="groups">${snapshot.groups.map(group=>this._groupCard(group)).join("")}</section>`, telemetry);
+      return;
+    }
     if (snapshot.status === "no_integration") {
       this._patchViewMarkup(content, `<div class="empty"><ha-icon icon="mdi:shield-off-outline"></ha-icon><h2>Entity Availability не обнаружена</h2><p>Установите или запустите интеграцию и создайте группы контролируемых сущностей.</p><button id="open-integration">Открыть интеграции</button></div>`, telemetry);
       return;
@@ -724,14 +829,31 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
   _groupCard(group) {
     const meta = group.condition === "healthy"
       ? ["Всё доступно", "ok"]
-      : group.condition === "problem" ? ["Есть проблемы", "bad"] : ["Нет данных", "muted"];
+      : group.condition === "problem" ? ["Есть проблемы", "bad"]
+        : group.condition === "reference_only" ? ["Справочно", "muted"] : ["Нет данных", "muted"];
     const reference = group.nonEssential
       ? `<div class="group-reference"><b>${group.nonEssential}</b> не влияют на статус · ${group.nonEssentialOnline} доступно · ${group.nonEssentialOffline} отключено${group.nonEssentialSuppressed ? ` · ${group.nonEssentialSuppressed} исключено` : ""}</div>`
       : "";
-    return `<article class="card group ${meta[1]}" data-key="group:${escapeHtml(group.slug)}"><div class="group-head"><h3>${escapeHtml(group.name)}</h3><span class="pill">${meta[0]}</span></div><div class="group-metrics"><div class="metric"><b>${group.online}</b><small>доступно</small></div><div class="metric"><b>${group.offline}</b><small>недоступно</small></div><div class="metric"><b>${group.stale + group.lowBattery + group.poorSignal}</b><small>внимание</small></div></div>${reference}</article>`;
+    return `<article class="card group ${meta[1]}" data-key="group:${escapeHtml(group.slug)}"><div class="group-head"><h3>${escapeHtml(group.name)}</h3><span class="pill">${meta[0]}</span></div><div class="group-metrics"><div class="metric"><b>${group.online}</b><small>доступно</small></div><div class="metric"><b>${group.offline}</b><small>недоступно</small></div><div class="metric"><b>${group.stale + group.lowBattery + group.poorSignal + (group.unknown || 0)}</b><small>внимание</small></div></div>${reference}</article>`;
+  }
+
+  _nativeEmpty() {
+    return this._snapshot.status === "disconnected"
+      ? '<div class="empty"><h2>Нет связи с Home Assistant</h2><p>Текущие состояния не проверены.</p></div>'
+      : '<div class="empty"><h2>Нет данных Home Assistant</h2><p>Пока нет доступных для просмотра состояний.</p></div>';
+  }
+
+  _registryWarning() {
+    return '<section class="card problem-data-warning warn"><h2>Ярлыки ещё не загружены</h2><p>Пока Home Assistant не передал реестры, сводка проблем не рассчитывается. Полученные состояния можно посмотреть во вкладке «Устройства».</p></section>';
   }
 
   _renderProblems(content, telemetry = false) {
+    if (this._native && ["waiting","disconnected"].includes(this._snapshot.status)) {
+      this._patchViewMarkup(content,this._nativeEmpty(),telemetry);return;
+    }
+    if (this._native && this._snapshot.status === "registry_pending") {
+      this._patchViewMarkup(content,this._registryWarning(),telemetry);return;
+    }
     if (this._snapshot.status === "no_integration") {
       this._patchViewMarkup(content, `<div class="empty"><ha-icon icon="mdi:shield-off-outline"></ha-icon><h2>Entity Availability не обнаружена</h2><p>Установите или запустите интеграцию и создайте группы контролируемых сущностей.</p><button id="open-integration">Открыть интеграции</button></div>`, telemetry);
       return;
@@ -742,7 +864,9 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
       ? `<section class="card problem-data-warning warn"><h2>Есть источники без данных</h2><p>${unavailableCount} ${unavailableCount === 1 ? "группа не передаёт" : "группы не передают"} актуальное состояние. Известные проблемы показаны ниже.</p></section>`
       : "";
     if (!grouped.essential.length && !grouped.nonEssential.length) {
-      this._patchViewMarkup(content, dataWarning || `<div class="empty"><ha-icon icon="mdi:shield-check-outline"></ha-icon><h2>Проблемных устройств нет</h2><p>Все контролируемые устройства работают без замечаний.</p></div>`, telemetry);
+      this._patchViewMarkup(content, dataWarning || (this._native
+        ? '<div class="empty"><h2>Нет недоступных или неизвестных состояний в списке</h2><p>Это не подтверждает связь с каждым устройством.</p></div>'
+        : `<div class="empty"><ha-icon icon="mdi:shield-check-outline"></ha-icon><h2>Проблемных устройств нет</h2><p>Все контролируемые устройства работают без замечаний.</p></div>`), telemetry);
       return;
     }
     const essential = grouped.essential.map(group => this._problemSection(group)).join("");
@@ -755,7 +879,7 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
 
   _problemSection(group) {
     const [label, tone] = CONDITION[group.condition] || CONDITION.no_data;
-    const heading = group.condition === "offline" ? "Недоступны / нет связи" : label;
+    const heading = group.condition === "offline" ? (this._native ? "HA пометил недоступными" : "Недоступны / нет связи") : label;
     return `<section class="problem-section ${tone}" data-key="problem:${escapeHtml(group.condition)}"><div class="problem-heading"><h2>${heading}</h2><span class="problem-count">${group.items.length}</span></div><div class="device-list" data-key="problem-list:${escapeHtml(group.condition)}">${group.items.map(item => this._deviceRow(item, true)).join("")}</div></section>`;
   }
 
@@ -767,7 +891,8 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
     }
     const items = filterAvailabilityItems(this._snapshot, this._query, this._groupFilter, this._conditionFilter);
     this._patchViewMarkup(content, `
-      <section class="controls"><input id="search" type="search" value="${escapeHtml(this._query)}" placeholder="Поиск устройства или entity ID" aria-label="Поиск"><select id="group-filter" aria-label="Группа"><option value="all">Все группы</option>${groups.map((group) => `<option data-key="option:${escapeHtml(group.slug)}" value="${escapeHtml(group.slug)}" ${this._groupFilter === group.slug ? "selected" : ""}>${escapeHtml(group.name)}</option>`).join("")}</select><select id="condition-filter" aria-label="Состояние"><option value="all">Все состояния</option>${Object.entries(CONDITION).filter(([key]) => key !== "no_data").map(([key,value]) => `<option value="${key}" ${this._conditionFilter === key ? "selected" : ""}>${value[0]}</option>`).join("")}</select></section>
+      ${this._native && this._snapshot.status === "registry_pending" ? this._registryWarning() : ""}
+      <section class="controls"><input id="search" type="search" value="${escapeHtml(this._query)}" placeholder="${this._native ? "Поиск по полученным состояниям" : "Поиск устройства или entity ID"}" aria-label="Поиск"><select id="group-filter" aria-label="Группа"><option value="all">Все группы</option>${groups.map((group) => `<option data-key="option:${escapeHtml(group.slug)}" value="${escapeHtml(group.slug)}" ${this._groupFilter === group.slug ? "selected" : ""}>${escapeHtml(group.name)}</option>`).join("")}</select><select id="condition-filter" aria-label="Состояние"><option value="all">Все состояния</option>${Object.entries(CONDITION).filter(([key]) => key !== "no_data").map(([key,value]) => `<option value="${key}" ${this._conditionFilter === key ? "selected" : ""}>${value[0]}</option>`).join("")}</select></section>
       <div class="device-list" data-key="device-list">${items.length ? items.map((item) => this._deviceRow(item)).join("") : `<div class="empty"><ha-icon icon="mdi:magnify-close"></ha-icon><h2>Ничего не найдено</h2><p>Измените строку поиска или фильтры.</p></div>`}</div>`, telemetry);
 
   }
@@ -798,8 +923,9 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
     const details = [];
     if (item.battery !== null) details.push(`АКБ ${item.battery}%`);
     if (item.signal) details.push(`Сигнал ${item.signal.value}${item.signal.unit ? ` ${escapeHtml(item.signal.unit)}` : ""}`);
-    if (item.offlineSince) details.push(`с ${formatTimestamp(item.offlineSince)}`);
-    else if (item.lastSeen) details.push(`данные ${formatTimestamp(item.lastSeen)}`);
+    if (item.offlineSince) details.push(`${this._native ? "Состояние HA с" : "с"} ${formatTimestamp(item.offlineSince)}`);
+    else if (item.lastSeen) details.push(`${this._native ? "Запись HA" : "данные"} ${formatTimestamp(item.lastSeen)}`);
+    if (item.platform) details.push(escapeHtml(item.platform));
     if (item.nonEssential) details.push("не влияет на статус");
     const secondary = showAllConditions
       ? (item.conditions || []).slice(1).map(condition => {
@@ -807,11 +933,20 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
         return `<span class="condition-tag ${secondaryTone}">${secondaryLabel}</span>`;
       }).join("")
       : "";
-    return `<button class="device" data-key="device:${escapeHtml(item.group)}:${escapeHtml(item.entityId)}" data-entity="${escapeHtml(item.entityId)}"><span class="device-main"><span class="device-name">${escapeHtml(item.name)}</span><span class="device-sub">${escapeHtml(item.groupName)} · ${escapeHtml(item.entityId)}</span></span><span class="device-side ${tone}"><span class="pill">${label}</span>${secondary ? `<span class="condition-tags">${secondary}</span>` : ""}<span class="health">${details.join(" · ") || " "}</span></span></button>`;
+    return `<button class="device" data-key="device:${escapeHtml(item.group)}:${escapeHtml(item.entityId)}" data-entity="${escapeHtml(item.entityId)}"><span class="device-main"><span class="device-name">${escapeHtml(item.name)}</span><span class="device-sub">${escapeHtml(item.groupName)} · ${item.deviceName ? `${escapeHtml(item.deviceName)} · ` : ""}${escapeHtml(item.entityId)}</span></span><span class="device-side ${tone}"><span class="pill">${label}</span>${secondary ? `<span class="condition-tags">${secondary}</span>` : ""}<span class="health">${details.join(" · ") || " "}</span></span></button>`;
   }
 
   _renderDiagnostics(content, telemetry = false) {
     const snapshot = this._snapshot;
+    if (this._native) {
+      this._patchViewMarkup(content,`<section class="diag"><article class="card"><h3>Источники</h3>
+        <div class="diag-row"><span>Состояния</span><b>Home Assistant</b></div>
+        <div class="diag-row"><span>Реестры устройств и сущностей</span><b>${snapshot.diagnostics.registryReady ? "Получены" : "Нет данных"}</b></div>
+        <div class="diag-row"><span>Сущностей видно</span><b>${snapshot.totals.total}</b></div>
+        <div class="diag-row"><span>С пометкой watchdog_ignore</span><b>${snapshot.composition.non_essential}</b></div></article>
+        <article class="card"><h3>Как читать статусы</h3><p>«Недоступно»: Home Assistant не получает состояние сущности. Проверь устройство и его интеграцию. Причину (питание, сеть или облако) по этому статусу установить нельзя.</p><p>«Неизвестно»: значение пока не определено. Время в строке относится к записи Home Assistant, а не к последнему сигналу устройства.</p></article></section>`,telemetry);
+      return;
+    }
     const sourceRows = snapshot.groups.map((group) => `<div class="diag-row"><span>${escapeHtml(group.name)}</span><code>${escapeHtml(group.sourceEntityId)}</code></div>`).join("");
     this._patchViewMarkup(content, `<section class="diag"><article class="card"><h3>Источник данных</h3><div class="diag-row"><span>Интеграция</span><b>${snapshot.status === "no_integration" ? "Не обнаружена" : "Entity Availability 0.5.3+"}</b></div><div class="diag-row"><span>Групп</span><b>${snapshot.groups.length}</b></div><div class="diag-row"><span>Без данных</span><b>${snapshot.diagnostics.unavailableSources.length}</b></div><div class="diag-row"><span>Последнее обновление панели</span><b>${new Intl.DateTimeFormat("ru-RU",{hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date())}</b></div></article><article class="card"><h3>Обнаруженные группы</h3>${sourceRows || `<p>Источники не найдены.</p>`}</article></section>`, telemetry);
   }
@@ -855,7 +990,7 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
     this._patchRefreshButton();
     let result = "success";
     try {
-      await refreshAvailabilitySources(this._hass, this._snapshot);
+      await this._requestRefresh();
     } catch (_error) {
       result = "error";
     }
@@ -914,6 +1049,21 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
   }
 }
 
+export class NikasDeviceDiagnosticsPanel extends NikasDeviceAvailabilityPanel {
+  get _native() { return true; }
+  get _title() { return "Диагностика устройств"; }
+  get _shortTitle() { return "Диагностика"; }
+  _readSnapshot(hass) { return buildNativeAvailabilitySnapshot(hass); }
+  async _requestRefresh() {
+    const hass = this._hass;
+    if (hass?.connected === false || typeof hass?.callWS !== "function") throw Error("Home Assistant недоступен");
+    const states = await hass.callWS({type:"get_states"});
+    if (!Array.isArray(states)) throw Error("Некорректный ответ Home Assistant");
+    // The subscribed frontend state stays authoritative; a racing request cannot overwrite it.
+    if (this._activeTab === "labels" && this.isConnected) await this._loadLabels();
+  }
+}
+
 if (!customElements.get("nikas-device-availability-panel")) {
-  customElements.define("nikas-device-availability-panel", NikasDeviceAvailabilityPanel);
+  customElements.define("nikas-device-availability-panel", NikasDeviceDiagnosticsPanel);
 }

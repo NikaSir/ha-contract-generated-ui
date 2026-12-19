@@ -24,7 +24,7 @@ HTML = """<!doctype html><html lang="ru"><meta charset="utf-8">
 body{margin:0}#host{position:absolute;inset:0;overflow:hidden}
 ha-icon{display:inline-block}
 </style><div id="host"></div><script type="module">
-import {NikasDeviceAvailabilityPanel} from '/device-availability-panel.js?build=b008';
+import {NikasDeviceAvailabilityPanel} from '/device-availability-panel.js?build=b009';
 // Test-only icon host: production uses Home Assistant's registered ha-icon.
 customElements.define('ha-icon', class extends HTMLElement {
   static get observedAttributes(){return ['icon'];}
@@ -67,6 +67,7 @@ window.hass={states,callWS:async({type})=>{
  if(mode==='pending') return await new Promise((resolve,reject)=>{window.finish=resolve;window.fail=reject;});
  return undefined;
 }};
+customElements.define('nikas-legacy-availability-fixture', NikasDeviceAvailabilityPanel);
 window.panel=new NikasDeviceAvailabilityPanel();
 panel.panel={config:{parent_route:'/home/overview',integration_version:'0.42.4'}};
 panel.hass=hass;document.querySelector('#host').append(panel);
@@ -93,7 +94,7 @@ def page(browser):
     blob = "code => URL.createObjectURL(new Blob([code], {type:'text/javascript'}))"
     source = (FRONTEND / "device-availability-panel.js").read_text(encoding="utf-8")
     module_url = page.evaluate(blob, source)
-    page.set_content(HTML.replace('/device-availability-panel.js?build=b008', module_url))
+    page.set_content(HTML.replace('/device-availability-panel.js?build=b009', module_url))
     page.wait_for_function("window.ready === true")
     # Pause only after module startup: a frozen RAF can stall readiness polling.
     # Module startup can exceed a second on CI's first Chromium launch.
@@ -143,7 +144,7 @@ def test_header_geometry_at_each_host_width(page, width):
         assert dimensions[action]["h"] == 44
     assert dimensions["font"] == ("21px" if width < 360 else "23px")
     assert dimensions["weight"] == "800"
-    assert dimensions["version"] == "UI 1.0.0-beta008 · Интеграция 0.42.4"
+    assert dimensions["version"] == "UI 1.0.0-beta009 · Интеграция 0.42.4"
     assert dimensions["versionFits"]
     assert dimensions["refreshBg"] == "rgb(255, 255, 255)"
     assert dimensions["border"] == "16px"
@@ -470,3 +471,81 @@ def test_beta004_device_label_and_metadata_are_separate_lines(page):
       name:row.querySelector('.device-name').getBoundingClientRect().bottom,
       sub:row.querySelector('.device-sub').getBoundingClientRect().top})""")
     assert result['sub'] >= result['name']
+
+
+def test_registered_native_diagnostics_on_phone_and_desktop(page):
+    page.evaluate("""() => {
+      const current = document.querySelector('#host');
+      const p = document.createElement('nikas-device-availability-panel');
+      p.hass = {
+        connected:true,
+        states:{'binary_sensor.yard_door':{state:'unavailable',attributes:{friendly_name:'Дверь теплицы'}},
+                'sensor.outside':{state:'unknown',attributes:{friendly_name:'Улица'}}},
+        entities:{'binary_sensor.yard_door':{device_id:'d'}},
+        devices:{d:{name:'Датчик двери',area_id:'yard'}}, areas:{yard:{name:'Двор'}},
+        callWS:async ({type}) => ({
+          'get_states':[],
+          'config/label_registry/list':[{label_id:'outside',name:'Уличное оборудование'}],
+          'config/entity_registry/list_for_display':{entities:[{ei:'binary_sensor.yard_door',di:'d',lb:['outside']}]},
+          'config/device_registry/list':[{id:'d',labels:[]}],
+        })[type],
+      };
+      current.replaceChildren(p);
+    }""")
+    diag = page.locator("nikas-device-availability-panel")
+    page.get_by_role("button", name="Проблемы").click()
+    assert diag.get_by_text("HA пометил недоступными").is_visible()
+    assert diag.get_by_text("Неизвестное состояние", exact=True).first.is_visible()
+    page.get_by_role("button", name="Устройства").click()
+    page.get_by_role("searchbox").fill("Датчик двери")
+    assert diag.get_by_text("Дверь теплицы", exact=True).is_visible()
+    assert diag.locator(".device").count() == 1
+    page.get_by_role("button", name="Ярлыки").click()
+    diag.get_by_text("Уличное оборудование", exact=True).wait_for()
+    for width in (320, 430, 1440):
+        page.set_viewport_size({"width":width,"height":852})
+        boxes = diag.evaluate("""e=> {
+            const r=e.shadowRoot, n=r.querySelector('nav'), v=r.querySelector('main');
+            return {nav: n.getBoundingClientRect().y, main: v.getBoundingClientRect().y,
+                fit: n.scrollWidth <= n.clientWidth};
+        }""")
+        assert boxes["fit"]
+        assert (boxes["nav"] > boxes["main"]) == (width < 850)
+
+
+def test_registered_native_waits_for_exclusion_registries_at_cold_load(page):
+    page.evaluate("""() => {
+      const current = document.querySelector('#host');
+      const p = document.createElement('nikas-device-availability-panel');
+      window.diagnostics = p;
+      window.cold = {
+        connected:true,
+        states:{'media_player.tv':{state:'unavailable',attributes:{friendly_name:'Телевизор'}},
+                'sensor.door':{state:'unavailable',attributes:{friendly_name:'Дверь'}},
+                'sensor.unregistered':{state:'on',attributes:{friendly_name:'Датчик без реестра'}}},
+        entities:null, devices:null,
+      };
+      p.hass = cold;
+      current.replaceChildren(p);
+    }""")
+    diag = page.locator("nikas-device-availability-panel")
+    warning = diag.get_by_text("Ярлыки ещё не загружены", exact=True)
+    assert warning.is_visible()
+    assert diag.locator(".stats .stat").count() == 1
+    page.get_by_role("button", name="Проблемы").click()
+    assert warning.is_visible()
+    assert diag.locator(".problem-count").count() == 0
+    page.evaluate("""diagnostics.hass={...cold,entities:{
+       'media_player.tv':{device_id:'tv'},'sensor.registry_only':{device_id:'tv'}}}""")
+    assert warning.is_visible()
+    assert diag.locator(".problem-count").count() == 0
+    page.get_by_role("button", name="Устройства").click()
+    assert warning.is_visible()
+    assert diag.get_by_text("Датчик без реестра", exact=True).is_visible()
+    assert not diag.get_by_text("sensor.registry_only", exact=False).is_visible()
+    page.evaluate("""diagnostics.hass={...diagnostics.hass,devices:{tv:{labels:['watchdog_ignore']}}}""")
+    page.get_by_role("button", name="Проблемы").click()
+    assert not warning.is_visible()
+    assert diag.locator(".problem-section .problem-count").all_text_contents() == ["1"]
+    assert diag.locator(".problem-section").get_by_text("Дверь", exact=True).is_visible()
+    assert diag.locator(".problem-reference").get_by_text("Телевизор", exact=True).is_visible()
