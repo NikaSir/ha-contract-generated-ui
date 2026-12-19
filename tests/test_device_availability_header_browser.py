@@ -676,3 +676,31 @@ def test_native_problems_group_real_device_ids_and_keep_details_on_update(page):
     for width in (430, 1440):
         page.set_viewport_size({"width":width,"height":852})
         assert door.evaluate("e=>e.scrollWidth <= e.clientWidth")
+
+
+def test_native_mobile_footer_matches_reference_and_summary_uses_full_width(page):
+    page.evaluate("""() => {
+      const current = document.querySelector('#host');
+      const p = document.createElement('nikas-device-availability-panel');
+      p.hass={connected:true,entities:{},devices:{},states:{'sensor.fixture':{state:'unavailable'}}};
+      current.replaceChildren(p);
+    }""")
+    diag = page.locator("nikas-device-availability-panel")
+    for width in (320, 393, 430):
+        page.set_viewport_size({"width":width,"height":852})
+        buttons = diag.locator("nav .tab")
+        geometry = buttons.evaluate_all("""buttons=>buttons.map(b=>{
+          const s=getComputedStyle(b), label=b.querySelector('span');
+          return [label.scrollWidth<=label.clientWidth, s.borderStyle, s.borderColor,
+                  b.getBoundingClientRect().height, b.getBoundingClientRect().width];
+        })""")
+        assert len(geometry) == 5
+        assert all(fits and border == "solid" and height >= 44 and width >= 44
+                   for fits, border, color, height, width in geometry)
+        assert geometry[0][2] != geometry[1][2]
+        stats = diag.locator(".stats")
+        reference = stats.locator(".stat").last
+        assert abs(reference.bounding_box()["width"] - stats.bounding_box()["width"]) < 1
+        assert reference.bounding_box()["height"] < stats.locator(".stat").first.bounding_box()["height"]
+    diag.locator("nav").get_by_role("button", name="Проблемы").click()
+    assert diag.get_by_role("heading", name="Сущности без устройства").is_visible()

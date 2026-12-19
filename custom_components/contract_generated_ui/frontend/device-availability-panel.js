@@ -624,6 +624,14 @@ function panelStyles() {
     .native .title{background:color-mix(in srgb,#8a765e 10%,var(--card-background-color,#fff));border-color:color-mix(in srgb,#8a765e 22%,var(--divider-color,#d8d3cd))}
     .native .header-action{border-radius:8px}.native .title:active{background:color-mix(in srgb,#8a765e 17%,var(--card-background-color,#fff))}
     .native .tab.active{background:color-mix(in srgb,#f5c443 24%,var(--card-background-color,#fff));color:var(--primary-text-color,#17191c);box-shadow:inset 0 0 0 1px var(--primary-text-color,#17191c)}
+    .native[data-mode=phone] nav .tab{height:52px;padding:3px 1px;border:1px solid var(--divider-color,#dfe3e8);border-radius:8px;background:var(--card-background-color,#fff);color:var(--primary-text-color,#17191c)}
+    .native[data-mode=phone] nav .tab.active{border-color:var(--primary-text-color,#17191c);background:color-mix(in srgb,#f5c443 24%,var(--card-background-color,#fff));box-shadow:none}
+    .native[data-mode=phone] nav .tab span{font-size:clamp(9px,2.7cqi,12px);line-height:1.2;letter-spacing:-.12px}
+    .native[data-mode=phone] nav .tab ha-icon{--mdc-icon-size:clamp(19px,5.5cqi,25px)}
+    .native[data-mode=phone] .native-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .native[data-mode=phone] .native-stats .stat{padding:9px 8px;border-radius:12px}
+    .native[data-mode=phone] .native-stats .stat:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:7px;padding:5px 8px;background:transparent}
+    .native[data-mode=phone] .native-stats .stat:last-child b{font-size:16px}
     .native .refresh.idle{color:inherit}.native .device-name,.native .device-sub{white-space:normal;overflow-wrap:anywhere}
     .native.shell[data-mode=desktop]{grid-template-rows:calc(60px + env(safe-area-inset-top,0px)) 68px minmax(0,1fr)}
     .native[data-mode=desktop] nav{grid-row:2;padding:6px;max-width:1280px;width:100%;margin-inline:auto}
@@ -879,7 +887,7 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
       }
       this._patchViewMarkup(content,`
         ${hero}
-        <section class="stats">${this._stat("Всего",t.total)}${this._stat("Доступно",t.online)}${this._stat("Недоступно",t.offline)}${this._stat("Неизвестно",t.unknown)}${this._stat("Справочно",snapshot.composition.non_essential)}</section>
+        <section class="stats native-stats">${this._stat("Всего",t.total)}${this._stat("Доступно",t.online)}${this._stat("Недоступно",t.offline)}${this._stat("Неизвестно",t.unknown)}${this._stat("Справочно",snapshot.composition.non_essential)}</section>
         <h2 class="section-title">По помещениям</h2><section class="groups" data-key="groups">${snapshot.groups.map(group=>this._groupCard(group)).join("")}</section>`, telemetry);
       return;
     }
