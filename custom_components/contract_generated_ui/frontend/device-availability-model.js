@@ -303,8 +303,83 @@ export function filterAvailabilityItems(
     if (group !== "all" && item.group !== group) return false;
     if (condition !== "all" && item.condition !== condition) return false;
     if (!needle) return true;
-    return `${item.name} ${item.entityId} ${item.groupName}`
+    return `${item.name} ${item.entityId} ${item.groupName} ${item.deviceName || ""} ${item.platform || ""}`
       .toLocaleLowerCase("ru")
       .includes(needle);
   });
+}
+
+/** Diagnostics use the HA frontend's permission-filtered states, not group summaries. */
+export function buildNativeAvailabilitySnapshot(hass) {
+  const states = asObject(hass?.states);
+  const entities = asObject(hass?.entities);
+  const devices = asObject(hass?.devices);
+  const areas = asObject(hass?.areas);
+  const connected = hass?.connected !== false;
+  const items = [];
+  const groupMap = new Map();
+  const totals = { total: 0, online: 0, offline: 0, unknown: 0 };
+  const composition = {
+    essential: 0, non_essential: 0, suppressed: 0,
+    non_essential_online: 0, non_essential_offline: 0, non_essential_suppressed: 0,
+  };
+  if (connected) for (const [entityId, live] of Object.entries(states)) {
+    const entity = entities[entityId];
+    const device = devices[entity?.device_id];
+    if (GROUP_SUMMARY.test(entityId) || entity?.disabled_by || entity?.hidden_by
+        || entity?.hidden || device?.disabled_by || typeof live?.state !== "string") continue;
+    const attributes = asObject(live.attributes);
+    const nonEssential = [entity?.labels, device?.labels].some(labels =>
+      asList(labels).includes("watchdog_ignore"));
+    const condition = live.state === "unavailable" ? "offline"
+      : live.state === "unknown" || !live.state ? "unknown" : "online";
+    const areaId = entity?.area_id ?? device?.area_id ?? "__no_area__";
+    const groupName = areas[areaId]?.name || "Без помещения";
+    const group = groupMap.get(areaId) ?? {
+      slug: areaId, name: groupName, online: 0, offline: 0, unknown: 0,
+      nonEssential: 0, nonEssentialOnline: 0, nonEssentialOffline: 0,
+      nonEssentialSuppressed: 0, stale: 0, lowBattery: 0, poorSignal: 0,
+    };
+    groupMap.set(areaId, group);
+    if (!nonEssential) {
+      totals[condition] += 1;
+      group[condition] += 1;
+      composition.essential += 1;
+    } else {
+      composition.non_essential += 1;
+      group.nonEssential += 1;
+      if (condition === "online") {group.nonEssentialOnline += 1;composition.non_essential_online += 1;}
+      if (condition === "offline") {group.nonEssentialOffline += 1;composition.non_essential_offline += 1;}
+    }
+    const numeric = condition === "online" && live.state.trim() && Number.isFinite(Number(live.state))
+      ? Number(live.state) : null;
+    items.push({
+      entityId, memberEntityIds: [entityId],
+      name: attributes.friendly_name || entity?.name || entityId,
+      deviceName: device?.name_by_user || device?.name || "",
+      platform: typeof entity?.platform === "string" ? entity.platform : "",
+      group: areaId, groupName, condition, conditions: [condition], nonEssential,
+      battery: attributes.device_class === "battery" && attributes.unit_of_measurement === "%"
+        && numeric !== null && numeric >= 0 && numeric <= 100 ? numeric : null,
+      signal: attributes.device_class === "signal_strength" && numeric !== null
+        && typeof attributes.unit_of_measurement === "string"
+        ? {value: numeric, unit: attributes.unit_of_measurement} : null,
+      offlineSince: condition === "offline" ? live.last_changed : null,
+      lastSeen: live.last_updated,
+    });
+  }
+  totals.total = items.length;
+  const groups = [...groupMap.values()].map(group => ({
+    ...group, condition: group.offline || group.unknown ? "problem" : group.online ? "healthy" : "reference_only",
+  })).sort((a, b) => Number(b.condition === "problem") - Number(a.condition === "problem")
+    || a.name.localeCompare(b.name, "ru"));
+  items.sort((a, b) => CONDITION_WEIGHT[a.condition] - CONDITION_WEIGHT[b.condition]
+    || String(a.name).localeCompare(String(b.name), "ru"));
+  return {
+    status: !connected ? "disconnected" : !items.length ? "waiting"
+      : !composition.essential ? "reference_only"
+      : totals.offline || totals.unknown ? "problem" : "healthy",
+    totals, composition, groups, items,
+    diagnostics: {unavailableSources: [], registryReady: Boolean(hass?.entities && hass?.devices)},
+  };
 }

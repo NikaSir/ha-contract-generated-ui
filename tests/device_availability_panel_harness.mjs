@@ -63,7 +63,30 @@ const module = await import(
 );
 const request = JSON.parse(fs.readFileSync(0, "utf8"));
 
-if (request.operation === "header_actions") {
+if (request.operation === "native_view") {
+  const panel = new (customElements.get("nikas-device-availability-panel"))();
+  panel.hass = request.hass;
+  panel.connectedCallback();
+  const content = { innerHTML: "" };
+  panel._patchViewMarkup = (target, markup) => { target.innerHTML = markup; };
+  panel._renderSummary(content);
+  const summary = content.innerHTML;
+  panel._renderProblems(content);
+  process.stdout.write(JSON.stringify({
+    summary, problems: content.innerHTML, snapshot: panel._snapshot, header: panel.shadowRoot.innerHTML,
+  }));
+} else if (request.operation === "native_refresh") {
+  const panel = new (customElements.get("nikas-device-availability-panel"))();
+  panel.isConnected = true;
+  const calls = [];
+  panel.hass = {connected: true, states: {"sensor.fixture": {state:"on"}},
+    callWS: async ({type}) => { calls.push(type); return []; },
+    callService: async () => { calls.push("unexpected-service"); throw Error("not read-only"); }};
+  await panel._refresh();
+  const status = panel._refreshState;
+  clearTimeout(panel._refreshTimer);
+  process.stdout.write(JSON.stringify({calls,status}));
+} else if (request.operation === "header_actions") {
   const panel = new module.NikasDeviceAvailabilityPanel();
   panel.panel = { config: { parent_route: request.parent } };
   panel.connectedCallback();

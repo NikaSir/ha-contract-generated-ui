@@ -3,7 +3,7 @@
 `NikaSir/ha-contract-generated-ui` is the shared NikaS contract and registry
 repository. It provides scrubbed Home Assistant registry snapshots, the canonical
 route registry, common schemas, UI standards and offline validation tooling. It owns
-the technical `Доступность устройств` route and no operational dashboard.
+the technical `Диагностика устройств` route and no operational dashboard.
 
 The installed domain and integration name remain `contract_generated_ui` and
 **NikaS Contract Generated UI** for upgrade compatibility.
@@ -65,10 +65,12 @@ Add `NikaSir/ha-contract-generated-ui` to HACS as a custom **Integration**,
 install it, restart Home Assistant, then add **NikaS Contract Generated UI** under
 **Settings → Devices & services**.
 
-For live device health, install and configure
-[Entity Availability](https://github.com/italo-lombardi/Home-Assistant-EntityAvailability)
-0.5.3 or newer. The technical route remains available without it and shows setup
-guidance until monitoring groups appear.
+The technical Diagnostics panel reads Home Assistant entity states and registry
+metadata directly. It does not require Entity Availability, re-enable old groups,
+poll devices, or calculate a history ranking. Unavailable and unknown describe
+what Home Assistant received, not the physical cause. Entities marked
+`watchdog_ignore` remain searchable and are shown separately in the problem list.
+Use the separate connection overview for outage history.
 
 For a manual installation, copy `custom_components/contract_generated_ui` to
 `/config/custom_components/contract_generated_ui` and restart Home Assistant.
