@@ -407,6 +407,10 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
         this._patchViewMarkup(content,this._nativeEmpty(),telemetry);return;
       }
       const t = snapshot.totals;
+      if (snapshot.status === "registry_pending") {
+        this._patchViewMarkup(content,`${this._registryWarning()}<section class="stats">${this._stat("Состояний получено",t.total)}</section>`,telemetry);
+        return;
+      }
       this._patchViewMarkup(content,`
         <section class="hero muted"><div class="hero-status"><div class="hero-icon"><ha-icon icon="mdi:stethoscope"></ha-icon></div><div><h2>Диагностика устройств</h2><p>Состояния сущностей Home Assistant, не проверка питания или сети.</p></div></div></section>
         <section class="stats">${this._stat("Всего",t.total)}${this._stat("Доступно",t.online)}${this._stat("Недоступно",t.offline)}${this._stat("Неизвестно",t.unknown)}${this._stat("Справочно",snapshot.composition.non_essential)}</section>
@@ -458,9 +462,16 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
       : '<div class="empty"><h2>Нет данных Home Assistant</h2><p>Пока нет доступных для просмотра состояний.</p></div>';
   }
 
+  _registryWarning() {
+    return '<section class="card problem-data-warning warn"><h2>Ярлыки ещё не загружены</h2><p>Пока Home Assistant не передал реестры, сводка проблем не рассчитывается. Полученные состояния можно посмотреть во вкладке «Устройства».</p></section>';
+  }
+
   _renderProblems(content, telemetry = false) {
     if (this._native && ["waiting","disconnected"].includes(this._snapshot.status)) {
       this._patchViewMarkup(content,this._nativeEmpty(),telemetry);return;
+    }
+    if (this._native && this._snapshot.status === "registry_pending") {
+      this._patchViewMarkup(content,this._registryWarning(),telemetry);return;
     }
     if (this._snapshot.status === "no_integration") {
       this._patchViewMarkup(content, `<div class="empty"><ha-icon icon="mdi:shield-off-outline"></ha-icon><h2>Entity Availability не обнаружена</h2><p>Установите или запустите интеграцию и создайте группы контролируемых сущностей.</p><button id="open-integration">Открыть интеграции</button></div>`, telemetry);
@@ -499,7 +510,8 @@ export class NikasDeviceAvailabilityPanel extends HTMLElement {
     }
     const items = filterAvailabilityItems(this._snapshot, this._query, this._groupFilter, this._conditionFilter);
     this._patchViewMarkup(content, `
-      <section class="controls"><input id="search" type="search" value="${escapeHtml(this._query)}" placeholder="Поиск устройства или entity ID" aria-label="Поиск"><select id="group-filter" aria-label="Группа"><option value="all">Все группы</option>${groups.map((group) => `<option data-key="option:${escapeHtml(group.slug)}" value="${escapeHtml(group.slug)}" ${this._groupFilter === group.slug ? "selected" : ""}>${escapeHtml(group.name)}</option>`).join("")}</select><select id="condition-filter" aria-label="Состояние"><option value="all">Все состояния</option>${Object.entries(CONDITION).filter(([key]) => key !== "no_data").map(([key,value]) => `<option value="${key}" ${this._conditionFilter === key ? "selected" : ""}>${value[0]}</option>`).join("")}</select></section>
+      ${this._native && this._snapshot.status === "registry_pending" ? this._registryWarning() : ""}
+      <section class="controls"><input id="search" type="search" value="${escapeHtml(this._query)}" placeholder="${this._native ? "Поиск по полученным состояниям" : "Поиск устройства или entity ID"}" aria-label="Поиск"><select id="group-filter" aria-label="Группа"><option value="all">Все группы</option>${groups.map((group) => `<option data-key="option:${escapeHtml(group.slug)}" value="${escapeHtml(group.slug)}" ${this._groupFilter === group.slug ? "selected" : ""}>${escapeHtml(group.name)}</option>`).join("")}</select><select id="condition-filter" aria-label="Состояние"><option value="all">Все состояния</option>${Object.entries(CONDITION).filter(([key]) => key !== "no_data").map(([key,value]) => `<option value="${key}" ${this._conditionFilter === key ? "selected" : ""}>${value[0]}</option>`).join("")}</select></section>
       <div class="device-list" data-key="device-list">${items.length ? items.map((item) => this._deviceRow(item)).join("") : `<div class="empty"><ha-icon icon="mdi:magnify-close"></ha-icon><h2>Ничего не найдено</h2><p>Измените строку поиска или фильтры.</p></div>`}</div>`, telemetry);
 
   }

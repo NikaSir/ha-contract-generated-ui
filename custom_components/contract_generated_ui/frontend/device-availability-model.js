@@ -316,6 +316,7 @@ export function buildNativeAvailabilitySnapshot(hass) {
   const devices = asObject(hass?.devices);
   const areas = asObject(hass?.areas);
   const connected = hass?.connected !== false;
+  const registryReady = Boolean(hass?.entities && hass?.devices);
   const items = [];
   const groupMap = new Map();
   const totals = { total: 0, online: 0, offline: 0, unknown: 0 };
@@ -377,9 +378,10 @@ export function buildNativeAvailabilitySnapshot(hass) {
     || String(a.name).localeCompare(String(b.name), "ru"));
   return {
     status: !connected ? "disconnected" : !items.length ? "waiting"
+      : !registryReady ? "registry_pending"
       : !composition.essential ? "reference_only"
       : totals.offline || totals.unknown ? "problem" : "healthy",
     totals, composition, groups, items,
-    diagnostics: {unavailableSources: [], registryReady: Boolean(hass?.entities && hass?.devices)},
+    diagnostics: {unavailableSources: [], registryReady},
   };
 }

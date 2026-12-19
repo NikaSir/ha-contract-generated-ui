@@ -511,3 +511,41 @@ def test_registered_native_diagnostics_on_phone_and_desktop(page):
         }""")
         assert boxes["fit"]
         assert (boxes["nav"] > boxes["main"]) == (width < 850)
+
+
+def test_registered_native_waits_for_exclusion_registries_at_cold_load(page):
+    page.evaluate("""() => {
+      const current = document.querySelector('#host');
+      const p = document.createElement('nikas-device-availability-panel');
+      window.diagnostics = p;
+      window.cold = {
+        connected:true,
+        states:{'media_player.tv':{state:'unavailable',attributes:{friendly_name:'Телевизор'}},
+                'sensor.door':{state:'unavailable',attributes:{friendly_name:'Дверь'}},
+                'sensor.unregistered':{state:'on',attributes:{friendly_name:'Датчик без реестра'}}},
+        entities:null, devices:null,
+      };
+      p.hass = cold;
+      current.replaceChildren(p);
+    }""")
+    diag = page.locator("nikas-device-availability-panel")
+    warning = diag.get_by_text("Ярлыки ещё не загружены", exact=True)
+    assert warning.is_visible()
+    assert diag.locator(".stats .stat").count() == 1
+    page.get_by_role("button", name="Проблемы").click()
+    assert warning.is_visible()
+    assert diag.locator(".problem-count").count() == 0
+    page.evaluate("""diagnostics.hass={...cold,entities:{
+       'media_player.tv':{device_id:'tv'},'sensor.registry_only':{device_id:'tv'}}}""")
+    assert warning.is_visible()
+    assert diag.locator(".problem-count").count() == 0
+    page.get_by_role("button", name="Устройства").click()
+    assert warning.is_visible()
+    assert diag.get_by_text("Датчик без реестра", exact=True).is_visible()
+    assert not diag.get_by_text("sensor.registry_only", exact=False).is_visible()
+    page.evaluate("""diagnostics.hass={...diagnostics.hass,devices:{tv:{labels:['watchdog_ignore']}}}""")
+    page.get_by_role("button", name="Проблемы").click()
+    assert not warning.is_visible()
+    assert diag.locator(".problem-section .problem-count").all_text_contents() == ["1"]
+    assert diag.locator(".problem-section").get_by_text("Дверь", exact=True).is_visible()
+    assert diag.locator(".problem-reference").get_by_text("Телевизор", exact=True).is_visible()
