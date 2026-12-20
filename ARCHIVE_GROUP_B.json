@@ -1,0 +1,862 @@
+{
+  "schema": "nikas-branch-archive-v1",
+  "repository": "NikaSir/ha-contract-generated-ui",
+  "created_date": "2026-12-20",
+  "group": "B",
+  "archive_branch": "archive/group-b-2026-12-20",
+  "warning": "Архив исходных Git-коммитов. Не сливать с main. Не удалять без независимого git bundle.",
+  "branches": [
+    {
+      "name": "fix/rooms-bootstrap-v10.8.24",
+      "sha": "970e17a7be16ee2b941c34dfeac248d00d5ecedf",
+      "merged_pr": 121,
+      "squash_merge_sha": "27159383f5571c05fc8e78f2c16a688d9f2302e7"
+    },
+    {
+      "name": "fix/rooms-cache-bust-03622",
+      "sha": "22fcdd2210992b594380a9a2ca2196a0fcb09a23",
+      "merged_pr": 111,
+      "squash_merge_sha": "e5c742cf45d01d495f4a3d7bf05a4919d3518cec"
+    },
+    {
+      "name": "fix/rooms-component-cache-v10.8.22",
+      "sha": "59c606d49d7830169738e77e29a4ae031f58699e",
+      "merged_pr": 118,
+      "squash_merge_sha": "6525c2066d30cc880a93c7ea7b6922e8f5216fa7"
+    },
+    {
+      "name": "fix/rooms-connected-load-v10.8.23",
+      "sha": "9761886694c7a8feee366509c83d6a0df524c770",
+      "merged_pr": 120,
+      "squash_merge_sha": "b6cddf2c56e3c6ef11a70a20bd10748d8e75e8a5"
+    },
+    {
+      "name": "fix/rooms-dynamic-equipment-labels",
+      "sha": "67281dc8d13b15d8c9bde52a08523b83ef8983a4",
+      "merged_pr": 100,
+      "squash_merge_sha": "27859f52ed4ae40159927ad2473796efde25f0da"
+    },
+    {
+      "name": "fix/rooms-legacy-layout-climate",
+      "sha": "1e654a63e050a7a5c6d894d83c12bf3ec32cad48",
+      "merged_pr": 108,
+      "squash_merge_sha": "26dc9a77d98663212b2783fe05440a85f34b478e"
+    },
+    {
+      "name": "fix/rooms-numbered-area-matching",
+      "sha": "d2c446970dcb99fee472b7efa292d596d55f1e38",
+      "merged_pr": 106,
+      "squash_merge_sha": "00a171f80c5fd2f5e03736c9acd09d552fcd6e20"
+    },
+    {
+      "name": "fix/rooms-operational-equipment",
+      "sha": "d8396c45836d64ee25fdfd67a5b5ebdacb29e03b",
+      "merged_pr": 105,
+      "squash_merge_sha": "f12b51af0df18fa28f96f7df2e86dfea9ea9edc3"
+    },
+    {
+      "name": "fix/rooms-preserve-lovelace-v10.8.25",
+      "sha": "f8077b046d6a043432da17c1372a09781cac9308",
+      "merged_pr": 122,
+      "squash_merge_sha": "3b034494b8707826c9402fed884f5006bd4774e8"
+    },
+    {
+      "name": "fix/rooms-registry-loading-v10.8.21",
+      "sha": "1c6f2f959706e5f0e94853c9669436080ce51d78",
+      "merged_pr": 117,
+      "squash_merge_sha": "4f8c88a6400b2936e1f506dbbaf364038c80a12e"
+    },
+    {
+      "name": "fix/rooms-runtime-03621",
+      "sha": "a5cb31964965942cb114628e22fb26227039f42c",
+      "merged_pr": 110,
+      "squash_merge_sha": "0e05b5fa2ba453667804cd33f4dee0e6742a9320"
+    },
+    {
+      "name": "fix/rooms-runtime-pointer-block",
+      "sha": "01a5ac20a97dd04e5db91b85811e0ad59fcf034e",
+      "merged_pr": 101,
+      "squash_merge_sha": "19652a205eea6b4ca0888347bb54034c3ee6abaf"
+    },
+    {
+      "name": "fix/rooms-status-and-layout-v10.8.20",
+      "sha": "42bb1a5201d1de3ec3e70a878f4c9d74618339ca",
+      "merged_pr": 116,
+      "squash_merge_sha": "d52b25a661f53a22aa83e6309b3dde895d0d99c0"
+    },
+    {
+      "name": "fix/rooms-viewport-fit-v10.8.26",
+      "sha": "d40ae9e36b1cda3da88043e164ff961bfb40246c",
+      "merged_pr": 124,
+      "squash_merge_sha": "c525b30991ce7a52b2b3aeba876d65fc7ba97685"
+    },
+    {
+      "name": "fix/runtime-ui-v1-5",
+      "sha": "8a869463b2cb22138227381589d24e5733addfae",
+      "merged_pr": 87,
+      "squash_merge_sha": "f4f9d99fb92c5614bb5eb7a197c104e40e1f7ba0"
+    },
+    {
+      "name": "fix/s8-governance-reconciliation",
+      "sha": "f01bdd8d6090be2bb3014d32016edd1100fcc7d3",
+      "merged_pr": 157,
+      "squash_merge_sha": "a479a23db75a1c79c8b1b3ef63b0cbf59d556971"
+    },
+    {
+      "name": "fix/shared-subpanel-host-b004",
+      "sha": "62c9473a63847f09a439d4a6ab49b1327f3da438",
+      "merged_pr": 46,
+      "squash_merge_sha": "58c053762e30946d41b891f6009ab785e73a1fd3"
+    },
+    {
+      "name": "fix/starline-hacs-reconciliation",
+      "sha": "7b81e63bdaf2d7e937aab64834ebded6678119fb",
+      "merged_pr": 158,
+      "squash_merge_sha": "21013d4a0abc0cb4478d01d02dc6ed322db0ca02"
+    },
+    {
+      "name": "fix/v11-preview-global-tabs-0291",
+      "sha": "a81c14c3feb8ed80139fa536131decb79e36f4a2",
+      "merged_pr": 64,
+      "squash_merge_sha": "0378195c8923b3dbc98eb91e806610fd5b5891af"
+    },
+    {
+      "name": "fix/water-hacs-reconciliation",
+      "sha": "9b17efe55fc64ac5d1c5003dfaac338eb73b5b5d",
+      "merged_pr": 160,
+      "squash_merge_sha": "abac6deb3c1b154e2879c65bb0f0b9485ddb3eb1"
+    },
+    {
+      "name": "fix/water-route-registry-20260908",
+      "sha": "b8386247fcb9881f11f56abcb33f1a35b3bbd711",
+      "merged_pr": 142,
+      "squash_merge_sha": "b83d830ed3d69cac0246958120c872f33d34f53b"
+    },
+    {
+      "name": "fix/zont-single-approved-bundle-b006",
+      "sha": "638ebb456997a66489b513092d27b88403a0a66b",
+      "merged_pr": 81,
+      "squash_merge_sha": "f714136fb1286d495d576b3e26e51397ccd9c116"
+    },
+    {
+      "name": "hotfix/frontend-resource-v0161",
+      "sha": "5f9334afe6cb9efd9b04bd76c6f4d3754e7d14a8",
+      "merged_pr": 33,
+      "squash_merge_sha": "94662128324d5d8db95669610248dd0e0f926b38"
+    },
+    {
+      "name": "rebuild/rooms-v11-clean-rules-1.9",
+      "sha": "ca7323b4b41dad04961ace0c6623ed05adff866e",
+      "merged_pr": 112,
+      "squash_merge_sha": "8e486c2aafa1a2dd7308567c95decc2cf0d24856"
+    },
+    {
+      "name": "refactor/house-only-repository",
+      "sha": "b5aa604524a31607a96b2e8d888720bb8f8acfb8",
+      "merged_pr": 125,
+      "squash_merge_sha": "a28987186d08608f2313dc1e3cb41fd9ea7d6f69"
+    },
+    {
+      "name": "refactor/registry-service-0.39.0",
+      "sha": "a7594fe086132c91c55b7598dc2d6d46a06a5e58",
+      "merged_pr": 128,
+      "squash_merge_sha": "7636ba5f1426b18060c813f1d44dd77ad7f330d8"
+    },
+    {
+      "name": "refactor/zont-hacs-owner",
+      "sha": "88974eb8af2162882cdacc160edaaedcc2ce4d2b",
+      "merged_pr": 59,
+      "squash_merge_sha": "a3028194f31c08e6bd2846bbc663622796e2209c"
+    },
+    {
+      "name": "standards/nikas-v2.2-consistency",
+      "sha": "3c4592de1a97bcb1a45c7bec7124935774c1052d",
+      "merged_pr": 136,
+      "squash_merge_sha": "bbd82b5290d7897c374b289b3df9f30c296b46d3"
+    },
+    {
+      "name": "standards/shell-zoom-1-5",
+      "sha": "33cd7c620eb0bd3741271b5d29a7a7e48ea860f1",
+      "merged_pr": 86,
+      "squash_merge_sha": "6afe11265b661caf5daee2f3c0d451a5f1fed834"
+    },
+    {
+      "name": "audit/access-required-python-syntax",
+      "sha": "23c711edc9a3a00195b13b471b873a214cbd39c7",
+      "merged_pr": 166,
+      "squash_merge_sha": "e9077259cb3573a451d5a029606c6527e6ec9418"
+    },
+    {
+      "name": "audit/close-a21-profile",
+      "sha": "24cdf2d5b90f742a8191cd7a3aa6eccb7f672312",
+      "merged_pr": 155,
+      "squash_merge_sha": "4e6be95e0b91f76a3459966c9ac6632974ec9e3c"
+    },
+    {
+      "name": "audit/dyson-registration",
+      "sha": "f2617bbcc51439f4c015188193f8e52335a50c6a",
+      "merged_pr": 169,
+      "squash_merge_sha": "000afbcec2ed16e5b9611a7a96d8d845e307e5d9"
+    },
+    {
+      "name": "audit/ho-schedule-summary-production",
+      "sha": "738a68a7be8cd34812406c26cae550f841c0e709",
+      "merged_pr": 165,
+      "squash_merge_sha": "557b0368622bf97d415cbb367eefc1ce0ca12c51"
+    },
+    {
+      "name": "audit/reconcile-hikvision-keenetic-20260910",
+      "sha": "9ef23f58f6d5e1834a21affe14732e0f3ab8aeab",
+      "merged_pr": 151,
+      "squash_merge_sha": "5383bfd0edb137edb57bcfacc92a1147db61d901"
+    },
+    {
+      "name": "audit/reconcile-stark-governance",
+      "sha": "dd3fa91442e2fdde251c74036ab8ecc1eafe809e",
+      "merged_pr": 156,
+      "squash_merge_sha": "04d4e3135826098bd80c1f85d877ed0354826e87"
+    },
+    {
+      "name": "audit/rooms-registration-version",
+      "sha": "a32c87d9f861e33117296413256ea5a9e8928162",
+      "merged_pr": 167,
+      "squash_merge_sha": "46e4d37d3bbdc9dbb4f5fd01627fa7c0ed564e92"
+    },
+    {
+      "name": "audit/rooms-required-python-syntax",
+      "sha": "94fff1b0163dc839920d6c34d533a7f8d8d72bf2",
+      "merged_pr": 164,
+      "squash_merge_sha": "99286022583dde147e6f67da73ac46bdb2461376"
+    },
+    {
+      "name": "bootstrap/contract-generated-ui",
+      "sha": "e4f8481efc0b17e8ad519db840cb9b17180bafd9",
+      "merged_pr": 2,
+      "squash_merge_sha": "75c26f7791a9a8c3010c9b97118444bca5841e3f"
+    },
+    {
+      "name": "brand/local-icon",
+      "sha": "a151402529cbb474d1074fe28b30b23e31d811ca",
+      "merged_pr": 13,
+      "squash_merge_sha": "62ed0c60437e4647516891b830f5a59d1b0441bb"
+    },
+    {
+      "name": "chore/move-starline-to-own-repo",
+      "sha": "8d5c3b4fd53a7828a23e19a6f68cc4de8f5d7a4b",
+      "merged_pr": 60,
+      "squash_merge_sha": "16b31341f6b9cfe81534bf12ce633581e8947c67"
+    },
+    {
+      "name": "chore/nikas-brand-refresh-20260902",
+      "sha": "5627a9d8ed765689000e5436179a3a9dcaff22e5",
+      "merged_pr": 129,
+      "squash_merge_sha": "8f38bada3037949433baea7bb5c2f286f6d32d2e"
+    },
+    {
+      "name": "ci/hacs-validation",
+      "sha": "43e96cfbfe89cd60cb15e29412acba2e7e57a701",
+      "merged_pr": 12,
+      "squash_merge_sha": "ff5d0fadcef5f0759e547474eda78fb6f50e5eab"
+    },
+    {
+      "name": "codex/common-only-boundary",
+      "sha": "8965724edcc143ec52f24d675070af629c8da6d8",
+      "merged_pr": 143,
+      "squash_merge_sha": "396db366e85069723ff101ef470feb9f5c3daf81"
+    },
+    {
+      "name": "codex/dependabot-maintenance-20260914",
+      "sha": "4a05ddbf4678c6fc2ad2df8e5779ca4103a55649",
+      "merged_pr": 175,
+      "squash_merge_sha": "92a38ee1cda61de0d0dc3564d5d6b2fbe0a333d0"
+    },
+    {
+      "name": "codex/fix-bottom-tab-labels-20260902",
+      "sha": "7fd55ab0e1f93635d4d6a564e5c6ef8732ae51c2",
+      "merged_pr": 132,
+      "squash_merge_sha": "f82a93b498ac1bc4f420a356178861de5d46e750"
+    },
+    {
+      "name": "codex/fix-ios-scroll-boundary-20260902",
+      "sha": "68fc4eaf2fa5bc0a022defbc36c9b7da36ece499",
+      "merged_pr": 133,
+      "squash_merge_sha": "da846c185608038cc9297f3aa1b4476d7d28a79a"
+    },
+    {
+      "name": "codex/fleet-evidence-20260914",
+      "sha": "262b7cd045acc0d3a2db3a9ac059735ba2c870fd",
+      "merged_pr": 174,
+      "squash_merge_sha": "759d13f714380972e3b3219dff7cfa3a49f14a2a"
+    },
+    {
+      "name": "codex/fleet-maintenance-20260914",
+      "sha": "67b5fd229a29465963fa2477ca071f3982c4ac10",
+      "merged_pr": 173,
+      "squash_merge_sha": "0cf8e7c19f2db1b0eccbbf30465f167c15858c24"
+    },
+    {
+      "name": "codex/header-navigation-production-reconciliation",
+      "sha": "90b0b138bf730e4d53c0171d54547d4ff24af259",
+      "merged_pr": 172,
+      "squash_merge_sha": "cf113e75850c0ee2884054b4fac366134b4db640"
+    },
+    {
+      "name": "codex/hierarchical-title-navigation",
+      "sha": "8b9a60de6755ec8eeab0a08cb6235cd132f6d18f",
+      "merged_pr": 171,
+      "squash_merge_sha": "3a503d86d4d317bf15a6d0bc22fdad13c1800f7b"
+    },
+    {
+      "name": "codex/hikvision-sensor-id-evidence",
+      "sha": "cd7f0b0fd9a3c94259357bc87112fce275dd422a",
+      "merged_pr": 176,
+      "squash_merge_sha": "42fba10144725a24fc9c86257c0e931eb992867f"
+    },
+    {
+      "name": "codex/nikas-ci-gate-v1",
+      "sha": "299e78220ae5d79c5cdf9ff2cdf5f8ffb38c4106",
+      "merged_pr": 139,
+      "squash_merge_sha": "1f44ca846ef5d8abe7e9a00eaf4f88afa1b64c1d"
+    },
+    {
+      "name": "codex/nikas-repository-contract-v1",
+      "sha": "00a3a7cf6b551c5461fb4a230075c6eb09d48d10",
+      "merged_pr": 138,
+      "squash_merge_sha": "78150ef18514ace061ba60fbd509e05f4810ba05"
+    },
+    {
+      "name": "codex/panel-lifecycle-contract",
+      "sha": "3d788358b6e82ab39d7c24963bb7ca5fc2d63f2d",
+      "merged_pr": 144,
+      "squash_merge_sha": "a8a937c41f4f020674c2f915ca6f96cb40d8d428"
+    },
+    {
+      "name": "codex/reconcile-standard-documents-20260913",
+      "sha": "1bc41f1e1bf0bf3f7d6aa9e34d79801364df89c7",
+      "merged_pr": 170,
+      "squash_merge_sha": "d28b2647f5d437814ea7330338b6b8afaf1ccecc"
+    },
+    {
+      "name": "codex/refresh-result-standard-22",
+      "sha": "3860b339ca5b2334e592c61d84459454bf1303db",
+      "merged_pr": 145,
+      "squash_merge_sha": "e2e5224db8d73a2f221efed168e82d126d578671"
+    },
+    {
+      "name": "codex/shell-v2-source-kit-20260902",
+      "sha": "1b457340e78ef0f00a6049fe45e70cb66fab0bcc",
+      "merged_pr": 131,
+      "squash_merge_sha": "30d4f6e48b40e16ddc9ccdf9f6c8927639def1de"
+    },
+    {
+      "name": "docs/adr-integration-owned-dashboards",
+      "sha": "9ac320c1a11b0bdda9ff4d88e749bf8ec6edd128",
+      "merged_pr": 18,
+      "squash_merge_sha": "597c7aac6d27d2a52c6b30932a9a2c912d0860e5"
+    },
+    {
+      "name": "docs/device-selector-status-lamps-v22",
+      "sha": "c371f7f3cfe7379ece9ac093af910a713ae1c095",
+      "merged_pr": 134,
+      "squash_merge_sha": "d44347794aa509677cdadca7a2c66ce5a231d0c3"
+    },
+    {
+      "name": "docs/engineering-knowledge-base-v1",
+      "sha": "ef56e208d170e6401c10f6b0ac3ed6abcfb5c9cc",
+      "merged_pr": 113,
+      "squash_merge_sha": "9b7ea22895088eb73b47c739f7fd446fceb171b9"
+    },
+    {
+      "name": "docs/fix-connection-decoration-contract",
+      "sha": "e549a2e2d5fe4d04d69e1ba21dbb49d212dc114c",
+      "merged_pr": 146,
+      "squash_merge_sha": "d0f0916abca03749df41e4a687da2e00daef66a1"
+    },
+    {
+      "name": "docs/frontend-bundle-release-standard-v1.0",
+      "sha": "1036ad4e5eca5732d161e663bdfeda464dfb09b0",
+      "merged_pr": 35,
+      "squash_merge_sha": "2e638778d1b2a54bafd880450ef73af7aa40871b"
+    },
+    {
+      "name": "docs/hacs-publication-contract-v22",
+      "sha": "1e87b5749fad5b932d4e6324081b5feef1213fa2",
+      "merged_pr": 141,
+      "squash_merge_sha": "cc18bdde70cce21974f36ee65357e02f4420041b"
+    },
+    {
+      "name": "docs/hero-header-contract-v1",
+      "sha": "dc209bbf73324950d8aa003fd6ef58b781b1d996",
+      "merged_pr": 147,
+      "squash_merge_sha": "376023e266e5bbf8b47996ea5024a46a1bfe5304"
+    },
+    {
+      "name": "docs/integration-dashboard-ui-standard-v1.2",
+      "sha": "d361771cc14e9b0708ae5ae2414f1c5571ad7ecb",
+      "merged_pr": 29,
+      "squash_merge_sha": "5f59c497b8c7a618416dccb072cc08b704751dcd"
+    },
+    {
+      "name": "docs/integration-panel-unified-header",
+      "sha": "528859295217167e25d8d7dbf5960d9b7bbceed3",
+      "merged_pr": 22,
+      "squash_merge_sha": "787c45447a3fb47bec864f38de08aba9601f533f"
+    },
+    {
+      "name": "docs/integration-ui-standard-v1-2",
+      "sha": "8258c81b320a0d97441aa3dcba0a57a1083b8a69",
+      "merged_pr": 28,
+      "squash_merge_sha": "3f6dacb7c218a8784dba083182c9dbc803a2dab6"
+    },
+    {
+      "name": "docs/nikas-ui-standard-v1.6",
+      "sha": "d7b5062ca10483439db4f1a1104da5f097e18a1a",
+      "merged_pr": 88,
+      "squash_merge_sha": "4177cbea7d6f99f1c22d6ec7d55f8551628955af"
+    },
+    {
+      "name": "docs/nikas-ui-standard-v1.7",
+      "sha": "a13f28a3aa25e760418488530e08270ff5be25ae",
+      "merged_pr": 91,
+      "squash_merge_sha": "6480c284be6a7d7d18f839f3520ec1acb5a188e7"
+    },
+    {
+      "name": "docs/nikas-ui-standard-v1.8-navigation",
+      "sha": "e9bf645d18caaab769c7d6ed68a20c4f0290189c",
+      "merged_pr": 96,
+      "squash_merge_sha": "b8366636e74008e23bef743d57dd5b2d30ae95ab"
+    },
+    {
+      "name": "docs/nikas-ui-v2-shell-contract",
+      "sha": "17beee4acae1c3cff127c4a04a2f1a122df12995",
+      "merged_pr": 130,
+      "squash_merge_sha": "f8f0cbef1547571ea13e65bc4a5ce722abd479ae"
+    },
+    {
+      "name": "docs/refresh-action-contract-v22",
+      "sha": "9b2f1c5a79533ff760b261facd35b400684aaa2b",
+      "merged_pr": 140,
+      "squash_merge_sha": "5fca6ef58cd83558ef79db2f10ce6eb8101101cc"
+    },
+    {
+      "name": "docs/restore-vacuum-plaque-geometry",
+      "sha": "8c7e93885db34e1c8125468e555492a3561760d6",
+      "merged_pr": 148,
+      "squash_merge_sha": "cbe6a1fecdfc2eb6916ae7d9a727751754cd83f0"
+    },
+    {
+      "name": "docs/specialized-panel-shell-v1-1",
+      "sha": "318183143357738b1f73f69cb8cd95f653ba26fb",
+      "merged_pr": 74,
+      "squash_merge_sha": "75db9f6bc74fc56126bf029d43a9da92c18ed445"
+    },
+    {
+      "name": "docs/specialized-panel-tabbar-standard-v1.1",
+      "sha": "e5a2464c0c0874d96da45d600188269b5215558a",
+      "merged_pr": 24,
+      "squash_merge_sha": "504994867779f5839b7e8efc370c085472ee772f"
+    },
+    {
+      "name": "docs/specialized-panel-ui-standard-v1",
+      "sha": "d1f56e5ec9bcf044b9a649889a364ac7aa2459bd",
+      "merged_pr": 23,
+      "squash_merge_sha": "a6ae7888fea91f68b70296af35002b06e36d92c8"
+    },
+    {
+      "name": "docs/specialized-panel-zoom-standard",
+      "sha": "e4551db9bf1062cbef5884f249d1af800fa2ee64",
+      "merged_pr": 72,
+      "squash_merge_sha": "7e90c7c17d0beb4fad6843227fc86116806622e6"
+    },
+    {
+      "name": "docs/stark-panel-lessons-v12",
+      "sha": "a380cc2f31c1f364fbf0b3b3397f0c26dd458982",
+      "merged_pr": 75,
+      "squash_merge_sha": "d5592d1e03d9295f0b677ccc1912272e567898fe"
+    },
+    {
+      "name": "docs/stark-verified-shell-v13",
+      "sha": "52d62a022721d4dec909fc962ab898fcffeb0ab3",
+      "merged_pr": 76,
+      "squash_merge_sha": "6d249e002d6be4264350055f8c6443610b75f0df"
+    },
+    {
+      "name": "feat/actions-preview-v1",
+      "sha": "2a953ec2f85fc565a0f60c392112da3ce240cf7a",
+      "merged_pr": 21,
+      "squash_merge_sha": "512e4765864f5f2539036e9dd4a2c0837d52d3b3"
+    },
+    {
+      "name": "feat/app-shell-preview-routing-v012",
+      "sha": "404ece1d52abda8da5f170d9d1c8649f9c0b73a1",
+      "merged_pr": 26,
+      "squash_merge_sha": "0e9b8d39efc0ceb658aa3bf1cfad435f97242ff8"
+    },
+    {
+      "name": "feat/embed-subpanels-b003",
+      "sha": "fd3a316f36808cc7b53bd12acf07495e40f7487b",
+      "merged_pr": 43,
+      "squash_merge_sha": "98ad3d6c5ff1ea6da7cd19fd0e6d95a8378d195c"
+    },
+    {
+      "name": "feat/house-header-0361",
+      "sha": "295f796199f54c0b18373a7b81b0b3727b3485f3",
+      "merged_pr": 85,
+      "squash_merge_sha": "0c92faa0aba86c14c813777ae4604847e996716e"
+    },
+    {
+      "name": "feat/house-infrastructure-polish-0360",
+      "sha": "ecac5db39c06c34495cfc4c5b9d22229332a6233",
+      "merged_pr": 84,
+      "squash_merge_sha": "48b9348c89662435bfea74dc160c8665cc6da82f"
+    },
+    {
+      "name": "feat/house-overview-specialized-panel-0350",
+      "sha": "4588952bf53b3681bfa7e1ee48df30fe67a31ad9",
+      "merged_pr": 82,
+      "squash_merge_sha": "4e613518c8949fa4a41025d2f0ff8bbbdc9fa6b2"
+    },
+    {
+      "name": "feat/house-photo-day-0320",
+      "sha": "6b046f632a94cdb288f5cca238d52a265ec1af93",
+      "merged_pr": 71,
+      "squash_merge_sha": "1faf847d4fdb086f1511c073054ae7b31dbb1126"
+    },
+    {
+      "name": "feat/house-preview-v1",
+      "sha": "88928fb011aea3602ea5979b88abc6651a74c45e",
+      "merged_pr": 19,
+      "squash_merge_sha": "d4196e9ea92eb4e00a4cdf8fe7222849a3822638"
+    },
+    {
+      "name": "feat/house-state-scene-0340",
+      "sha": "6db29cb76b3c6dcfc59dc8d7cd65a2c267aefaa6",
+      "merged_pr": 79,
+      "squash_merge_sha": "bbca8b75559ae383ce28fc9fca2a79e1da8aa765"
+    },
+    {
+      "name": "feat/house-today-layout-0.36.8",
+      "sha": "4ca82ee332ef2b1ad163563bcd4c46bfd1c7b874",
+      "merged_pr": 97,
+      "squash_merge_sha": "ab14562440065ccc1de362d1ef96c945b462097c"
+    },
+    {
+      "name": "feat/infrastructure-polish-v015",
+      "sha": "fc1441fed0976273bc60879c1ff42e6cf7f8f1d2",
+      "merged_pr": 31,
+      "squash_merge_sha": "6843df718e0eda5962000365a06190a8799f8288"
+    },
+    {
+      "name": "feat/infrastructure-power-subpanel-v012",
+      "sha": "6a24e01cf441a5e31ae4ba571ca5a650545c01ed",
+      "merged_pr": 36,
+      "squash_merge_sha": "97a7213f80ba090a38e995921ab0696118e8cd6d"
+    },
+    {
+      "name": "feat/infrastructure-summary-v014",
+      "sha": "d2cf885210ac673644a32ab43664cb6b885db0b2",
+      "merged_pr": 30,
+      "squash_merge_sha": "a15f7b4209f81702ba7685f618c28b9f07c621f0"
+    },
+    {
+      "name": "feat/infrastructure-v0.5-mobile-polish",
+      "sha": "b370fd6650d63f0b750d953e4b192436641d9fb6",
+      "merged_pr": 17,
+      "squash_merge_sha": "5c182973f87c41242c05f907e1dcddec495f756e"
+    },
+    {
+      "name": "feat/integration-panel-template-v1",
+      "sha": "0ae2771ea1e63015cc7964373b8b01b8a9f6fc97",
+      "merged_pr": 37,
+      "squash_merge_sha": "26123ee06f8c894db868a22ef8dab55db9ca17c3"
+    },
+    {
+      "name": "feat/irrigation-generated-subpanel-v1",
+      "sha": "f7d5139f34dfe10a15baa5b6323962a972b1c11a",
+      "merged_pr": 44,
+      "squash_merge_sha": "99b6cd26501289ebda6d32abf11cd200ef795351"
+    },
+    {
+      "name": "feat/native-infrastructure-v017",
+      "sha": "b2a753f1627bca8d2e8bfe898e78f6e8cc175a1f",
+      "merged_pr": 34,
+      "squash_merge_sha": "d1a710adcc1489689f7161e1ea9c185f5215b819"
+    },
+    {
+      "name": "feat/nikas-app-shell-v1",
+      "sha": "ddd5c0eae8474297d6e5a4af540582143f43bc73",
+      "merged_pr": 25,
+      "squash_merge_sha": "ada2cbcd6dd2c5994acf06e2f25f4d0798735240"
+    },
+    {
+      "name": "feat/operational-ui-v3",
+      "sha": "d851b6319a376d8016741eb45f5b721737ecc05e",
+      "merged_pr": 15,
+      "squash_merge_sha": "927ee744bfa7b1fe19fc1a4f952bbcd78a023759"
+    },
+    {
+      "name": "feat/production-infrastructure-contracts",
+      "sha": "8fa0964cbcde8a87656cb48476cdabef3e02aaa6",
+      "merged_pr": 9,
+      "squash_merge_sha": "bba6bd66d610628882f8f9271c6c677a560ba637"
+    },
+    {
+      "name": "feat/rooms-bottom-navigation-0.36.9",
+      "sha": "cfe0b2d5d6f32ae7d79253a91b13ba48ced3160f",
+      "merged_pr": 98,
+      "squash_merge_sha": "1c0c74be0fe0c281c9de2609bfdfd165f6ed9367"
+    },
+    {
+      "name": "feat/rooms-dynamic-operational-sections",
+      "sha": "3304d5ceb8586b0ff66a8ece771ee0011ac02713",
+      "merged_pr": 107,
+      "squash_merge_sha": "e0d96fdc6e1b407a4dc65643d317e6f400f3f903"
+    },
+    {
+      "name": "feat/rooms-integrated-shell-0.36.10",
+      "sha": "b985f74225769a301476e83b0ee8ffe99cdd9660",
+      "merged_pr": 99,
+      "squash_merge_sha": "68e91218fb6b850f58954cac316b28cf47fcb244"
+    },
+    {
+      "name": "feat/runtime-renderer-ha",
+      "sha": "82bb546e16e8ce310faf3f4e7e48630f1638d56e",
+      "merged_pr": 10,
+      "squash_merge_sha": "ee3aeb053ead187e4100dc36ecf97c426200f064"
+    },
+    {
+      "name": "feat/semantic-release-gate",
+      "sha": "0e6ff09f10db0c69cd62d2ca8a5a76bf09cd0dad",
+      "merged_pr": 7,
+      "squash_merge_sha": "f7d222a39260ac794a9a3a63e9f10825c8210ecd"
+    },
+    {
+      "name": "feat/shared-specialized-panel-zoom",
+      "sha": "857bb1644b7dfa9d751e910f36d6667ac4ea19c1",
+      "merged_pr": 73,
+      "squash_merge_sha": "d6ba9c6a1b8540a5cdf7936b80d479b58e33cbc7"
+    },
+    {
+      "name": "feat/yaml-dashboard-registration-export",
+      "sha": "f7e810921be029ba3a348b57ac0dff984d886445",
+      "merged_pr": 11,
+      "squash_merge_sha": "8a1e774efa203cf5b568e0181b283634ce62456b"
+    },
+    {
+      "name": "feat/zont-v0.8.0",
+      "sha": "f21bfc64b4b14e57c0153ff6502a9807b0a0859c",
+      "merged_pr": 58,
+      "squash_merge_sha": "703c33da94efd9d4401d4b9058454c1ad7e8efc5"
+    },
+    {
+      "name": "feature/house-hero-day-0310",
+      "sha": "26f0d0c2b2d619a5fb430a78712b7f50cefd3515",
+      "merged_pr": 69,
+      "squash_merge_sha": "36babbcf23f4809b6c311febd248b02bdae88edd"
+    },
+    {
+      "name": "feature/house-visual-state-scene-0300",
+      "sha": "6ac9c61ad98902603fc74526d4437d43dc2fe277",
+      "merged_pr": 67,
+      "squash_merge_sha": "90167820a6d1f8446071e3d9ed8d4361ac39ad1f"
+    },
+    {
+      "name": "feature/integration-panel-template-v1-unification",
+      "sha": "ab59969564a5c4bba8e5989199310a063d78dad4",
+      "merged_pr": 38,
+      "squash_merge_sha": "3f367d130250cbb26b95921ed7462f746490ca16"
+    },
+    {
+      "name": "feature/main-house-v11-preview",
+      "sha": "4461e51eda1c726ecef6b72da747cc85da5cb970",
+      "merged_pr": 55,
+      "squash_merge_sha": "50a25a9fb5ae732df5a398bb58f3a59212d9fafb"
+    },
+    {
+      "name": "feature/main-panels-complete-0291",
+      "sha": "660cd503aaebadce7d67ca34c484ef6acfe46526",
+      "merged_pr": 63,
+      "squash_merge_sha": "acbd4c7843ad9ca66384e5e1af50dd3a9684a9bc"
+    },
+    {
+      "name": "feature/promote-house-v11-preview-v2",
+      "sha": "921856e05a1f1c31b52221988eaea85d97178449",
+      "merged_pr": 56,
+      "squash_merge_sha": "6ec8dab766b1e5328ab08833f4c61db41b7bbe64"
+    },
+    {
+      "name": "feature/starline-readonly-vehicle-ui-v2",
+      "sha": "f7a62255b96be24a25c7eb44abb775defd226fe7",
+      "merged_pr": 49,
+      "squash_merge_sha": "492e19e92d21b11d18d56fd2b1ca0c7e642838cd"
+    },
+    {
+      "name": "feature/ups-native-panel-handoff-v0.9",
+      "sha": "4be8eb9127443ce0c22b6df7f63cfd1deb94bbd7",
+      "merged_pr": 20,
+      "squash_merge_sha": "51419c79f8708c62a9d706c1a458f22654f8d51f"
+    },
+    {
+      "name": "feature/zont-prototype-ui-v3",
+      "sha": "56af0cd0aad567208ceb2e8777f26492be623489",
+      "merged_pr": 51,
+      "squash_merge_sha": "7d7223ebf17f7914911f9737dc676b86696f6685"
+    },
+    {
+      "name": "feature/zont-readonly-engineering-ui-v2",
+      "sha": "d47ea9c4ca6382bdabad4a6be81255f2e61c825a",
+      "merged_pr": 50,
+      "squash_merge_sha": "f3eebe30e89daeb0353c3c9512004586a35b5372"
+    },
+    {
+      "name": "feature/zont-starline-readonly-v1",
+      "sha": "c25b4aae5b4c56071a84a00da041a91946754dae",
+      "merged_pr": 47,
+      "squash_merge_sha": "e7f0198e86b8a6652829ab0198167aa7e4303950"
+    },
+    {
+      "name": "feature/zont-state-modes",
+      "sha": "be56d4dc63a4bec70310694fcd977cfae188fee9",
+      "merged_pr": 54,
+      "squash_merge_sha": "25d940d577f915eb19b4f430cd37f39377760255"
+    },
+    {
+      "name": "feature/zont-ui-polish-v4",
+      "sha": "51e91ad99e64f2f3052f3b2c3ec1c650f63eafba",
+      "merged_pr": 52,
+      "squash_merge_sha": "78601a175d578585d57a8eb282d486a178085775"
+    },
+    {
+      "name": "fix/a19-canonical-baseline",
+      "sha": "b25f7620149e6037f6c19707838187c761fa59d6",
+      "merged_pr": 149,
+      "squash_merge_sha": "4d229f38e2f75009263e904b52462cc232eefaba"
+    },
+    {
+      "name": "fix/a19-fleet-profile-sync",
+      "sha": "b0baad772af0d92975573ab8b4cc34548d50fe04",
+      "merged_pr": 150,
+      "squash_merge_sha": "5d20cdbfe7e3113167b880ea507bc7a4aeb0fe5b"
+    },
+    {
+      "name": "fix/a21-required-check-stage2",
+      "sha": "6cdcfb5200e4bb7219baf35170836c10f7369517",
+      "merged_pr": 153,
+      "squash_merge_sha": "ade2d1197e9b795d435ac1b57f8393d5fde4b40c"
+    },
+    {
+      "name": "fix/a21-required-gate-stage1",
+      "sha": "9dc97fd4f3d0f310af5bf83463d445f397b8c990",
+      "merged_pr": 152,
+      "squash_merge_sha": "fa92d057f1cea8d87c1ca5e25c4061e16daa470a"
+    },
+    {
+      "name": "fix/app-shell-static-path-v013",
+      "sha": "118bf2b8626499c32e77bba8289812768379e014",
+      "merged_pr": 27,
+      "squash_merge_sha": "24d50601799a8702c6290aadb0544c5fcfd77023"
+    },
+    {
+      "name": "fix/auto-load-navigation-b002",
+      "sha": "011979b8967761d24d011cc7050ef8f5258ac3d1",
+      "merged_pr": 41,
+      "squash_merge_sha": "4be8f4bea1ba54fdb3ae89803f8ee032ccc41ce2"
+    },
+    {
+      "name": "fix/base-panels-0.36.3",
+      "sha": "77d1bf1bf9887e8d37b9ed532dc1a2d3fd829fa9",
+      "merged_pr": 89,
+      "squash_merge_sha": "0cafa26faa145cc4d63e9c9ae7ecd668884d6f95"
+    },
+    {
+      "name": "fix/hikvision-governance-reconciliation",
+      "sha": "1846e48cf6be597eafd7768778fe9ee38e814023",
+      "merged_pr": 159,
+      "squash_merge_sha": "a11c587ce539470546a756ae08db2f34f271614f"
+    },
+    {
+      "name": "fix/house-card-navigation-0.38.2",
+      "sha": "1fc3368590c1eb569fbdd34faec1de024b1dd69b",
+      "merged_pr": 127,
+      "squash_merge_sha": "f5bff8145eef20475cf3e3f9f470e94d564b72fc"
+    },
+    {
+      "name": "fix/house-hacs-reconciliation",
+      "sha": "772580cf64e7d9dbf990fb7b68642a025c79c9b4",
+      "merged_pr": 163,
+      "squash_merge_sha": "205d7ed81500b95a75e3e451dd003e6d447ea2bb"
+    },
+    {
+      "name": "fix/house-hero-config-0311",
+      "sha": "9dff283a13f08518f4baeaed7fc1a7330be563ba",
+      "merged_pr": 70,
+      "squash_merge_sha": "09bda764a8a9ca4e78a215e4b0969007257bd77f"
+    },
+    {
+      "name": "fix/house-hero-mobile-scale-0301",
+      "sha": "7459ed43cf09cff024a11e4cf061d92b83800257",
+      "merged_pr": 68,
+      "squash_merge_sha": "50d14f2894d64f25fbcc62805b20206901f23963"
+    },
+    {
+      "name": "fix/house-hero-viewport-reload-0341",
+      "sha": "1df63783954f8f94bc52012be90a12f7bb6d6ddd",
+      "merged_pr": 80,
+      "squash_merge_sha": "3ddbc3b2da98816352d10e02ecbfb0e56cac40bc"
+    },
+    {
+      "name": "fix/house-protection-label",
+      "sha": "388bc6015b95cdee6ca04ca27e4f16d535f39dd0",
+      "merged_pr": 90,
+      "squash_merge_sha": "c05b707d533aa1afc5d051d2bb4528c4d08f8eda"
+    },
+    {
+      "name": "fix/house-text-utilities-0.37.6",
+      "sha": "1383ea49bde8deb483780c8ed7fccfd5121d8f2a",
+      "merged_pr": 95,
+      "squash_merge_sha": "4c53008c4f4b28657c5cd93a8e91771101bdcef8"
+    },
+    {
+      "name": "fix/house-v11-mobile-polish-0281",
+      "sha": "7a970a1fc32b57c45c3b60ae82715fed2a7d6c2d",
+      "merged_pr": 57,
+      "squash_merge_sha": "0682ec33d7d5e53290616325a33391585856844a"
+    },
+    {
+      "name": "fix/keenetic-delivery-reconciliation",
+      "sha": "9a9bca40ca62407fdcf5efe3b4b09152fdb87187",
+      "merged_pr": 161,
+      "squash_merge_sha": "88ae0220ef3d63e2bc3d762cf027ad16f0ef3fc1"
+    },
+    {
+      "name": "fix/lider-hacs-reconciliation",
+      "sha": "9dccf79bc27fe29dc35250f72801b4a591a6e74e",
+      "merged_pr": 162,
+      "squash_merge_sha": "77db0d3409183357b9a363893595266bc491f47b"
+    },
+    {
+      "name": "fix/main-panels-field-consistency-0293",
+      "sha": "1f7995e88038144645b7e292486986889880a9e7",
+      "merged_pr": 66,
+      "squash_merge_sha": "ff20e63656215b263409b577b9d1525ee85964b5"
+    },
+    {
+      "name": "fix/main-panels-field-polish-0292",
+      "sha": "662aa357fc89c32c3869fa238bc95825d715b7f0",
+      "merged_pr": 65,
+      "squash_merge_sha": "aaf3d85eae99ea40ab475bc9af9d68f866edf544"
+    },
+    {
+      "name": "fix/parallel-house-panel",
+      "sha": "7d44d6e205a992a8c80b086b995c076ad00b40e3",
+      "merged_pr": 126,
+      "squash_merge_sha": "189808ab202de44d53d26d77d12b03f18072a313"
+    },
+    {
+      "name": "fix/preserve-existing-panels-v10.8.26",
+      "sha": "cb5b3110011abbea9fd33f01e2503db5a0608759",
+      "merged_pr": 123,
+      "squash_merge_sha": "b4eb05d00d0abca3197512f8ced5defb510df8e6"
+    }
+  ]
+}
