@@ -183,16 +183,16 @@
     }
   },
   "hacs_publication": {
-    "version": "1.0",
+    "version": "1.1",
     "status": "required",
     "applies_when": "hacs_distributed_integration",
     "path": "docs/NIKAS_HACS_PUBLICATION_CONTRACT.md",
-    "sha256": "d9d42be0fa3fab5915cb76399a0a451a4fcf740ec6da6137ee560c7ec5f3774a",
+    "sha256": "4b5c4d10bc371b45d0016304b1ce40111babde721be3010d8c925acf15cf61e6",
     "version_source": "custom_components/<domain>/manifest.json",
-    "delivery_boundary": "hacs_visible_release_when_release_driven",
+    "delivery_boundary": "hacs_visible_versioned_release",
     "main_is_delivery": false,
     "release_version": "exact_manifest_version",
-    "release_target": "merged_main_commit_with_manifest_version",
+    "release_target": "approved_commit_in_merged_main_history",
     "idempotent_publish": true,
     "default_custom_assets": false,
     "publication_permission": "contents_write_publication_workflow_only",
@@ -210,8 +210,17 @@
       "idempotent_publish",
       "hacs_validation",
       "no_release_assets_by_default",
-      "delivery_acceptance"
-    ]
+      "delivery_acceptance",
+      "explicit_release_request",
+      "immutable_tag",
+      "prerelease_flag",
+      "no_metadata_update",
+      "source_equivalence"
+    ],
+    "explicit_release_request": true,
+    "immutable_tags": true,
+    "all_main_ci_required": true,
+    "metadata_only_release": false
   },
   "knowledge_base_path": "docs/NIKAS_ENGINEERING_KNOWLEDGE_BASE.md",
   "frontend_delivery_path": "docs/SPECIALIZED_PANEL_FRONTEND_RELEASE_STANDARD.md",

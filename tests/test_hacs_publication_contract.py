@@ -17,6 +17,11 @@ CASES = [
     "hacs_validation",
     "no_release_assets_by_default",
     "delivery_acceptance",
+    "explicit_release_request",
+    "immutable_tag",
+    "prerelease_flag",
+    "no_metadata_update",
+    "source_equivalence",
 ]
 
 
@@ -26,15 +31,19 @@ def config() -> dict:
 
 def test_hacs_publication_contract_is_required_and_pinned() -> None:
     policy = config()["hacs_publication"]
-    assert policy["version"] == "1.0"
+    assert policy["version"] == "1.1"
     assert policy["status"] == "required"
     assert policy["applies_when"] == "hacs_distributed_integration"
     assert policy["path"] == PATH
     assert policy["version_source"] == "custom_components/<domain>/manifest.json"
-    assert policy["delivery_boundary"] == "hacs_visible_release_when_release_driven"
+    assert policy["delivery_boundary"] == "hacs_visible_versioned_release"
     assert policy["main_is_delivery"] is False
     assert policy["release_version"] == "exact_manifest_version"
-    assert policy["release_target"] == "merged_main_commit_with_manifest_version"
+    assert policy["release_target"] == "approved_commit_in_merged_main_history"
+    assert policy["explicit_release_request"] is True
+    assert policy["immutable_tags"] is True
+    assert policy["all_main_ci_required"] is True
+    assert policy["metadata_only_release"] is False
     assert policy["idempotent_publish"] is True
     assert policy["default_custom_assets"] is False
     assert policy["publication_permission"] == "contents_write_publication_workflow_only"
@@ -54,7 +63,7 @@ def test_delivery_states_cannot_be_collapsed() -> None:
     assert len(set(states.values())) == 4
 
 
-@pytest.mark.parametrize("number", range(1, 9))
+@pytest.mark.parametrize("number", range(1, 12))
 def test_mandatory_hacs_rules_remain_present(number: int) -> None:
     document = (ROOT / PATH).read_text(encoding="utf-8")
     assert f"### HACS-{number:02d} — " in document
