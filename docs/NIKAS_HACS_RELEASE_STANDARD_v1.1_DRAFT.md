@@ -35,19 +35,21 @@
 ## 5. Миграционный реестр на 21.12.2026
 | Группа | Репозиторий | Исходное состояние / целевое действие |
 |---|---|---|
-| Пилот | ha-hikvision-next | 1.1.9, b2c35ef, опубликован и HACS off. PR #28: ограничение main и фиксация test-only habluetooth 9.0.0. Новый CI ещё не принят. |
+| Пилот | ha-hikvision-next | 1.1.9, b2c35ef, опубликован и HACS off. PR #28: ограничение main и фиксация test-only habluetooth 9.0.0. CI 50863746610 и HACS 50863746744 пройдены, PR merged 3ddf8b23. После refresh 1.1.9=1.1.9, update off, hide_default_branch пока false до следующего релиза. |
 | Пилот | ha-nikas-dyson | 0.1.7, b4c753a, опубликован и HACS off. PR #21 merged, 76437798; refresh подтверждает state off после нового commit, hide_default_branch пока false до следующего релиза. |
 | Предрелиз | ha-water-treatment | 0.2.0-beta013, учёт beta включён, HACS off без установки. |
 | Предрелиз | ha-nikas-notifications | 0.1.0-beta004 → beta005, beta включена; не устанавливать до согласованной приёмки LIDER/Stark. |
 | Версия существует | ha-starline-telemetry | Установлен 04e3d93, beta010 tag f5b2613; различаются иконки поставки. Не откатывать, нужен новый кандидат с новой версией. |
 | Версия устарела | ha-water-accounting | Установлен b706f86 beta006, последний релиз beta001. Публиковать только проверенный beta006 или следующий утверждённый кандидат. |
 | Нет GitHub Release | ha-contract-generated-ui | 0.42.4, 9d05e54, CI success; отделить release HA-компонента от main-only политики инструментария. |
-| Нет GitHub Release | ha-nikas-rooms | 0.1.19, a48263a, CI success; проверить канал стабильности и оформить версионный релиз. |
+| Нормализован | ha-nikas-rooms | 0.1.19, a48263a, CI success; релиз опубликован, target проверен, HACS нормализован, update off. |
 | Нет GitHub Release | ha-zont | 0.12.0-beta021, 6dd6f44, CI success; beta, приёмка отопления, без перезапуска вне окна. |
-| Нет GitHub Release | ha-nikas-house | 0.1.5-beta014, 55864a4, CI success; beta. |
+| Нормализован | ha-nikas-house | 0.1.5-beta014, 55864a4, CI success; prerelease опубликован, target проверен, HACS нормализован, update off. |
 | Нет GitHub Release | ha-vless-gateway | 1.0.0-beta003, 2195a32, CI success; beta. |
 | Нет GitHub Release | ha-nikas-access | 1.0.0-beta003, ac2cab9, CI success; beta. |
 | Уже версионные | ha-lider-voltage-control, ha-stark-solarpower, ha-s8-omni, ha-keenetic-hero-4g, ha-nikas-climate, ha-ho-sc-8w | Сохранить существующий канал и принятую версию; проверять hide_default_branch при очередном плановом релизе; не создавать искусственные релизы. |
 
 ## 6. Порядок утверждения
 Дождаться всех CI пилота и подтвердить state=off при последующем изменении main. Затем малыми группами переводить остальной парк, не сбрасывая текущие наблюдения и не заменяя стабильные версии неподтверждёнными beta. После приёмки обновить канонический NIKAS_HACS_PUBLICATION_CONTRACT, machine contract с SHA256, BETA_RELEASE_ADOPTION и связанные RELEASES, не оставляя конфликтующих норм. Отдельно фиксировать список непринятых или отложенных миграций.
+
+**Состояние пилота:** обе update-сущности подтверждённо off после слияния новых служебных коммитов и Marketplace refresh. Runtime-перезапуск не выполнялся из-за активных наблюдений. В двух дополнительных репозиториях (Rooms/House) нормализация подтверждена через HACS. Финальная приёмка hide_default_branch требует следующего согласованного релиза; не создавать его только ради метаданных.
