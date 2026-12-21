@@ -68,3 +68,12 @@
 | ha-contract-generated-ui | HACS-доставка установленного компонента 0.42.4 требует устранения противоречия main-only политики инструментария; выпуск не подтверждён. |
 
 До успешной проверки публикационного механизма не объединять зависимые PR. После доказанной публикации Access сначала проверить HACS (без перезапуска), затем постепенно расширять. На время текущих наблюдений NikaS не перезапускать HA и не устанавливать функционально изменённые комплекты.
+
+## 8. Результат пилота автоматизированной публикации
+
+- Access: main CI 50867643857 success; publication 50867948740 success; tag 1.0.0-beta003 указывает на ac2cab96076901ef67c37b5633720cb2d015b0cc. Marketplace beta=true, installed=latest=1.0.0-beta003, update off, skip=null. Перезапуск не выполнялся.
+- Water Accounting: PR #26 merged 7d41f985; оба main CI 50868170633 и 50868170652 success; publication workflows 50868314837 и 50868343890 success. Tag 0.3.0-beta006 → b706f86b6951da9f0b1bb2b915195784acda008f. HACS installed=latest=0.3.0-beta006, off, skip=null.
+- ZONT: PR #76 merged c79ede64; pending main CI 50868182105. Проверить выпуск 0.12.0-beta021 и HACS.
+- VLESS: CI PR #30 выявил несовместимость тестовой зависимости habluetooth с pytest HA. Закреплена 9.0.0 только для тестов Python 3.14; повторный CI 50867969615 success. PR merged 9c3079c8; main CI 50868658698. Проверить выпуск 1.0.0-beta003 и HACS.
+- StarLine: PR #77 merged 59d7e103; PR #78 merged 5a6eae57, main CI 50868667576 success; publication 50868814419 success; tag 0.7.0-beta011 → 59d7e10326bc930c1cd7fa44a1bcce12007f4a24. HACS beta=true, hide_default_branch=true, update on (04e3d93 → beta011), skip=null. Не применять функционально отличный комплект до согласованной приёмки.
+- Центральный регламент: канонический текст v1.1, SHA256 машиночитаемого контракта, BETA_RELEASE_ADOPTION и RELEASES синхронизированы в PR #207; CI 50868614336 success на ebd75a88. Для завершения миграции подготовлен явный запрос публикации уже установленного (не новая stable-промоция) 0.42.4 на 9d05e54fde1f525cb3733b97b147b98deaa6128d. Слияние PR #207 — утверждение регламента и запуск публикации; до утверждения не объединять. После слияния обязательно проверить CI, Release, target и HACS; toolkit source продолжает публиковаться через main.
