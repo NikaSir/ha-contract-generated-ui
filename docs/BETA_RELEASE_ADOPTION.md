@@ -50,3 +50,7 @@ Beta branches are allowed; beta promotion into `main`/production requires
 separate owner confirmation. CI success is neither that confirmation nor stable
 acceptance. This clarification does not enable publication automation, expand the
 five-repository channel scope or rename/delete existing tags and Releases.
+
+## Fleet expansion — 2026-12-21
+
+The owner approved extending versioned GitHub Release delivery to all 18 installed NikaS integrations after successful Hikvision and Dyson pilots. The five-repository limitation above is historical. The beta naming, separate stable acceptance, immutable versions and rollback requirements remain in effect. The installed `ha-contract-generated-ui` HA component follows the delivery contract; toolkit/specification source remains on main. Migration is incremental and its status is recorded in the [fleet plan](NIKAS_HACS_RELEASE_STANDARD_v1.1_DRAFT.md); the approval is not proof of completed migration or runtime acceptance.
