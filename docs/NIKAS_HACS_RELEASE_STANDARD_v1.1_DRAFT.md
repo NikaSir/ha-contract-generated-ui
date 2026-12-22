@@ -92,7 +92,7 @@
 
 ### Снимок 18 интеграций (GitHub и Marketplace, 22.12.2026 около 19:30 МСК)
 
-Значение HACS latest — именно наблюдаемое в Marketplace, не подмена свежим GitHub tag. Во всех 18 release не draft, tag совпадает с manifest, тип prerelease соответствует суффиксу. Для всех 18 update-сущностей `skipped_version=null`, `in_progress=false`. Все 18 config entries имеют `state=loaded`, что не подтверждает загруженную версию после установки. Девять репозиториев имеют pending-restart.
+Значение HACS latest — именно наблюдаемое в Marketplace, не подмена свежим GitHub tag. Во всех 18 release не draft, tag совпадает с manifest, тип prerelease соответствует суффиксу. Для всех 18 update-сущностей `skipped_version=null`, `in_progress=false`. Все 18 config entries имеют `state=loaded`, что не подтверждает загруженную версию после установки. Девять репозиториев имеют pending-restart. Дополнительно сведения config entry/manifest в HA подтверждают прежние версии четырёх кандидатов: StarLine 0.7.0-beta010, Notifications 0.1.0-beta004, Keenetic 1.0.0-beta076, S8 OMNI 1.0.9-beta007. Это сведения HA о manifest, а не независимая проверка запущенного UI или кода новой версии; RCI-приёмка beta077 не проводилась.
 
 | Репозиторий | Последний опубликованный Release / SHA | HACS installed / latest | State / status | hide_default_branch на теге | Workflow публикации main |
 |---|---|---|---|---|---|
