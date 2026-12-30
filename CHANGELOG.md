@@ -7,6 +7,11 @@
 
 ## Unreleased
 
+- Add Repository Contract v1.1 section 9.1: reviewed HA test environment sets,
+  dependency constraints, security review, reproducibility, fail-closed checks
+  and controlled adoption. Documentation only; profile schema, inspector,
+  runtime and product versions are unchanged.
+
 - Capture both main and child devices using the supported device collection API. Legacy mapping registries remain supported.
 - Preserve `parent_device_id` in v2 snapshots and resolve a child's effective `area_id` from its parent when no explicit area is set. Entity area overrides remain unchanged.
 - Extend both snapshot schema copies with the optional parent relation. Update snapshot producers and validators together; older strict validators do not accept this new optional field.

@@ -1,4 +1,4 @@
-# NikaS Repository Contract v1.0
+# NikaS Repository Contract v1.1
 
 Status: normative engineering contract for adoption through reviewed pull requests.
 Authority: `NikaSir/ha-contract-generated-ui`.
@@ -202,6 +202,101 @@ publication does not require an automatic workflow. Recognized release/tag
 mutations in workflows still fail inspection when automation is not declared.
 Approved channel transitions are tracked separately until implemented; see the
 [beta adoption record](BETA_RELEASE_ADOPTION.md).
+
+### 9.1 Home Assistant test environments and dependency changes
+
+**CI-DEP-01 — Applicability and separation.** For each active integration,
+identify the Python and Home Assistant versions the project claims to support,
+the test framework, its fixture packages and the integration's runtime
+requirements. Test-only constraints belong to development requirements or a
+test constraint/lock file. Do not copy fixture workarounds into the integration
+manifest, change the product version, or update a running Home Assistant
+instance merely to repair CI. Repositories without a real HA test environment
+record that fact and the corresponding coverage gap or applicability reason.
+
+**CI-DEP-02 — Validated environment sets.** Keep a separately declared,
+reviewed set for each applicable matrix cell: Python version, HA version,
+fixture framework and exact version, direct test requirements and any
+compatibility pins, platform/system prerequisites, and manifest-minimum tests.
+The declared minimum HA version must be represented by an applicable
+functional test environment; any unsupported gap is recorded as not_verified.
+Maintain the current validated environment separately from the minimum.
+The effective installed versions must be compared with the declaration.
+Do not use a floating lower bound for a fixture package that selects a
+different HA Core version. Establish version evidence from package metadata
+and the actual resolved environment, not package names or a prior green run.
+Python markers and per-cell constraints must not leak a legacy pin into a
+different environment.
+
+**CI-DEP-03 — Scope and lifecycle of compatibility constraints.** Add each
+pin or blocked version range only for a demonstrated incompatibility or
+documented upstream requirement. Record its dependency, applicable matrix
+cell, exact validated version, incompatible range, reason/evidence, owner,
+date of review and objective removal condition. Keep routine unrelated
+dependency updates enabled. Fixture/HA/Python changes and related
+compatibility boundaries are reviewed as one migration; a routine isolated
+version proposal may not rewrite them without the same checks.
+If Dependabot is enabled, encode applicable boundaries in the correct
+ecosystem/directory and test that known incompatible proposals cannot pass.
+Review security alerts independently of automated version proposals; an
+ignored range must not silently defer a security fix. Reassess temporary
+constraints at every environment migration and at the scheduled dependency
+review. For a relevant security alert, assess exposure promptly and plan a
+compatible update or a time-limited, documented mitigation with an owner.
+Do not globally disable security alerts or security updates.
+
+**CI-DEP-04 — Installation and reproducibility.** Resolve and install each
+candidate in an isolated clean environment using the target Python/platform.
+Compare the HA and integration dependency constraints with the resolved
+graph. Run `python -m pip check` (or an equivalent verified resolver check)
+after every final installation/override. Record Python/platform/runner,
+installer version, effective package versions and the resolved dependency
+report. Preserve the environment description and use a reviewed per-cell
+constraint/lock with sufficient source integrity to recreate a baseline.
+A targeted pin by itself is not a full lock. Review drift of transitive
+packages, runner images, installer, native wheels/system packages and
+third-party action references; migrate action pinning separately when needed.
+Secrets and production configuration must not enter CI evidence.
+
+**CI-DEP-05 — Required checks.** Before the full test suite, run dependency
+policy checks and relevant, actual import/API smoke checks that would detect
+a known fixture failure. Test the negative case where a known unsafe
+boundary is violated. Then run the applicable full functional suites on
+all declared matrix cells, Hassfest, HACS and existing project-specific checks.
+Preserve the fail-closed aggregate gate and separate required cross-workflow
+contexts. Collect test counts and reasons for skips: only an explicit
+capability/version-based skip with coverage on an applicable cell is
+acceptable; skipped mandatory jobs or unexplained missing tests are not
+success. Do not replace real APIs with dummy compatibility shims solely to
+obtain a successful CI result, suppress failures, or narrow claimed support
+without a separate reviewed change.
+
+**CI-DEP-06 — Controlled migration and acceptance.** Update a fixture/HA
+environment in an isolated development or CI change, with a recorded
+baseline SHA and previous successful evidence. Review upstream metadata,
+constraints, release notes, supported Python/platform and the resolved diff.
+Keep the proven environment and minimum coverage until the candidate
+passes all applicable checks. A replacement framework must be evaluated
+for fixture/API equivalence and must not coexist with another framework
+that registers overlapping pytest fixtures in the same environment.
+Capture the candidate SHA, workflow run IDs, job conclusions and installed
+versions; technical acceptance of CI does not authorize merge, release
+or deployment. Before an authorized merge, verify the current HEAD/base and
+the real required checks/ruleset; after merge verify main CI. On regression,
+prepare a reviewed revert to the last validated test configuration.
+Do not change Home Assistant's runtime or installed integrations as an
+automatic consequence of a CI-only change.
+
+**CI-DEP-07 — Adoption and evidence.** Introduce this section through
+focused, reviewed changes per repository; retain all prior required checks
+and publication rules. Extend the versioned factual profile/schema and
+validator in a separate reviewed migration to describe the actual matrix,
+declared and resolved versions, compatibility boundaries and evidence,
+without executing repository code during inspection. Historical evidence
+may be reused only when the inspected revision matches and its scope is
+explicit. Missing applicable evidence stays not_verified; the standard
+does not declare fleet-wide compliance merely because a single pilot
+passed.
 
 ## 10. Adoption sequence and completion
 
