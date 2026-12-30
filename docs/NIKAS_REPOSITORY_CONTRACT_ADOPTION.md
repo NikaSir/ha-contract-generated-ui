@@ -1,11 +1,18 @@
 # Repository contract adoption and inventory
 
-The [Repository Contract v1.0](NIKAS_REPOSITORY_CONTRACT.md), its schema and
+The [Repository Contract v1.1](NIKAS_REPOSITORY_CONTRACT.md), its schema and
 inspector support a central inventory of 19 revision-pinned repositories. The
 2026-12-08 refresh updates the 18 existing profiles and adds Water Treatment.
 Each profile describes the inspected source revision, including the observed
 production entrypoints, publication channel and CI configuration. The required
 UI standard remains v2.2.
+
+Section 9.1 adds the CI dependency policy (CI-DEP-01 through CI-DEP-07).
+It is adopted through focused consumer PRs. The current schema v1 and inspector
+1.0.2 do not yet evaluate the new requirements; do not treat their existing
+successful results as dependency-policy compliance. The profile/schema/validator
+extension and mirror synchronization are separate reviewed steps after canonical
+acceptance. The pinned evidence and existing mandatory checks remain unchanged.
 
 ## Contents
 
