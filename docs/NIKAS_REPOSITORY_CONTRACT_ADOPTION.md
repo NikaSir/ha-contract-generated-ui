@@ -8,11 +8,15 @@ production entrypoints, publication channel and CI configuration. The required
 UI standard remains v2.2.
 
 Section 9.1 adds the CI dependency policy (CI-DEP-01 through CI-DEP-07).
-It is adopted through focused consumer PRs. The current schema v1 and inspector
-1.0.2 do not yet evaluate the new requirements; do not treat their existing
-successful results as dependency-policy compliance. The profile/schema/validator
-extension and mirror synchronization are separate reviewed steps after canonical
-acceptance. The pinned evidence and existing mandatory checks remain unchanged.
+Inspector 1.1.0 and factual profile schema v2 add offline evaluation of these
+requirements. Schema v1 profiles remain readable, unchanged, and receive
+not_verified for the new requirements; successful schema validation is not a
+dependency-policy pass. Consumer profile adoption and defaults/mirror
+synchronization are separate reviewed changes. Existing mandatory checks and
+publication rules remain unchanged.
+
+See [CI dependency inspection and evidence](NIKAS_CI_DEPENDENCY_INSPECTION.md)
+for the v2 declaration, retained evidence, scope, limitations and migration.
 
 ## Contents
 
@@ -84,7 +88,7 @@ In particular, exit 0 from `schema` means only that profiles conform to the
 profile format and the inspector's canonical baseline is internally consistent.
 Read the report scope and per-requirement results; this is not product compliance.
 
-## Canonical baseline (inspector 1.0.2)
+## Canonical baseline (inspector 1.0.2 and later)
 
 The inspector reads `.nikas-ui-standard.json` from **its own canonical checkout**,
 resolved relative to the inspector file. UI/navigation versions and SHA-256 values

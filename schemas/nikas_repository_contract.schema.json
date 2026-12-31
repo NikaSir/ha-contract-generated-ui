@@ -1,12 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/NikaSir/ha-contract-generated-ui/schemas/nikas_repository_contract.schema.json",
-  "title": "NikaS factual repository contract v1",
+  "title": "NikaS factual repository contract v1/v2",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "repository", "source_revision", "kind", "artifacts", "standards", "publication", "evidence", "findings"],
   "properties": {
-    "schema_version": {"const": 1},
+    "schema_version": {"enum": [1, 2]},
+    "ci_dependency_policy": {"$ref": "#/$defs/ciPolicy"},
     "repository": {"type": "string", "pattern": "^NikaSir/(?:\\.github|[A-Za-z0-9][A-Za-z0-9._-]*)$"},
     "source_revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
     "kind": {"enum": ["ha_integration", "service", "standards"]},
@@ -48,7 +49,8 @@
     "existing_required_checks": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
     "observed_workflow_paths": {"$ref": "#/$defs/paths"}
   },
-  "allOf": [{"if": {"properties": {"kind": {"const": "ha_integration"}}}, "then": {"required": ["domain", "manifest_path"]}}],
+  "allOf": [{"if": {"properties": {"kind": {"const": "ha_integration"}}}, "then": {"required": ["domain", "manifest_path"]}},
+    {"if": {"properties": {"schema_version": {"const": 2}}}, "then": {"required": ["ci_dependency_policy"]}, "else": {"not": {"required": ["ci_dependency_policy"]}}}],
   "$defs": {
     "path": {"type": "string", "minLength": 1, "maxLength": 1024, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*[\\r\\n\\u0000]).+$"},
     "paths": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/path"}},
@@ -85,6 +87,821 @@
         "note": {"type": "string", "minLength": 1},
         "report_path": {"$ref": "#/$defs/path"}
       }
+    },
+
+
+    "ciPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "applicability": {
+          "enum": [
+            "real_ha",
+            "no_real_ha",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtime_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "minimum_ha": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9][A-Za-z0-9.!+_-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ciCell"
+          }
+        },
+        "adoption_review": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$"
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "$ref": "#/$defs/path"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ]
+        }
+      },
+      "required": [
+        "applicability",
+        "reason",
+        "runtime_requirements",
+        "minimum_ha",
+        "cells"
+      ]
+    },
+    "ciCell": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "minimum",
+              "current"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "python": {
+          "type": "string",
+          "pattern": "^3\\.[0-9]+$"
+        },
+        "ha": {
+          "type": "string",
+          "pattern": "^[0-9][A-Za-z0-9.!+_-]*$"
+        },
+        "fixture": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "enum": [
+                "pytest-homeassistant-custom-component",
+                "pytest-homeassistant"
+              ]
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[0-9][A-Za-z0-9.!+_-]*$"
+            }
+          },
+          "required": [
+            "name",
+            "version"
+          ]
+        },
+        "runner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirements_paths": {
+          "$ref": "#/$defs/paths",
+          "minItems": 1
+        },
+        "direct_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "platform_prerequisites": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "manifest_minimum_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "compatibility": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ciConstraint"
+          }
+        },
+        "workflow_path": {
+          "$ref": "#/$defs/path"
+        },
+        "job_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "policy": {
+              "type": "string",
+              "minLength": 1
+            },
+            "negative": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pip_check": {
+              "type": "string",
+              "minLength": 1
+            },
+            "smoke": {
+              "type": "string",
+              "minLength": 1
+            },
+            "functional": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": []
+        },
+        "lock_path": {
+          "$ref": "#/$defs/path"
+        }
+      },
+      "required": [
+        "id",
+        "roles",
+        "python",
+        "ha",
+        "fixture",
+        "runner",
+        "requirements_paths",
+        "direct_requirements",
+        "platform_prerequisites",
+        "manifest_minimum_requirements",
+        "compatibility",
+        "workflow_path",
+        "job_id",
+        "checks"
+      ]
+    },
+    "ciConstraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dependency": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "validated_version": {
+          "type": "string",
+          "pattern": "^[0-9][A-Za-z0-9.!+_-]*$"
+        },
+        "incompatible_range": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "review_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "removal_condition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dependabot": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ecosystem": {
+              "enum": [
+                "pip",
+                "uv"
+              ]
+            },
+            "directory": {
+              "type": "string",
+              "pattern": "^/"
+            }
+          },
+          "required": [
+            "ecosystem",
+            "directory"
+          ]
+        }
+      },
+      "required": [
+        "dependency",
+        "validated_version",
+        "incompatible_range",
+        "reason",
+        "evidence",
+        "owner",
+        "review_date",
+        "removal_condition"
+      ]
+    },
+    "ciJob": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "job_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "conclusion": {
+          "enum": [
+            "success",
+            "failure",
+            "cancelled",
+            "skipped",
+            "neutral",
+            "timed_out",
+            "action_required",
+            "pending"
+          ]
+        }
+      },
+      "required": [
+        "context",
+        "run_id",
+        "job_id",
+        "source_revision",
+        "conclusion"
+      ]
+    },
+    "ciObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "job_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "conclusion": {
+          "enum": [
+            "success",
+            "failure",
+            "cancelled",
+            "skipped",
+            "neutral",
+            "timed_out",
+            "action_required",
+            "pending"
+          ]
+        },
+        "python": {
+          "type": "string",
+          "pattern": "^[0-9][A-Za-z0-9.!+_-]*$"
+        },
+        "runner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1
+        },
+        "installer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resolved": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9][A-Za-z0-9.!+_-]*$"
+          },
+          "minProperties": 1
+        },
+        "metadata_requires": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "platform_prerequisites": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "manifest_minimum_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "success",
+              "failure",
+              "cancelled",
+              "skipped",
+              "neutral",
+              "timed_out",
+              "action_required",
+              "pending"
+            ]
+          }
+        },
+        "tests": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "passed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skips": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "test": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "covering_cell": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "category": {
+                    "enum": [
+                      "capability",
+                      "version"
+                    ]
+                  }
+                },
+                "required": [
+                  "test",
+                  "reason",
+                  "covering_cell"
+                ]
+              }
+            },
+            "executed": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "passed",
+            "failed",
+            "skips"
+          ]
+        },
+        "clean_install": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "type": "string",
+              "minLength": 1
+            },
+            "step": {
+              "type": "string",
+              "minLength": 1
+            },
+            "conclusion": {
+              "enum": [
+                "success",
+                "failure",
+                "cancelled",
+                "skipped",
+                "neutral",
+                "timed_out",
+                "action_required",
+                "pending"
+              ]
+            },
+            "graph_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "command",
+            "step",
+            "conclusion",
+            "graph_sha256"
+          ]
+        },
+        "lock_install": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "type": "string",
+              "minLength": 1
+            },
+            "step": {
+              "type": "string",
+              "minLength": 1
+            },
+            "conclusion": {
+              "enum": [
+                "success",
+                "failure",
+                "cancelled",
+                "skipped",
+                "neutral",
+                "timed_out",
+                "action_required",
+                "pending"
+              ]
+            },
+            "lock_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "command",
+            "step",
+            "conclusion",
+            "lock_sha256"
+          ]
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "resolved_diff": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "runner_and_actions": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "security_alerts": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "dependency_review": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            }
+          },
+          "required": [
+            "resolved_diff",
+            "runner_and_actions",
+            "security_alerts",
+            "dependency_review"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "run_id",
+        "job_id",
+        "source_revision",
+        "conclusion"
+      ]
+    },
+    "ciReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^NikaSir/(?:\\.github|[A-Za-z0-9][A-Za-z0-9._-]*)$"
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "subject_files": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/path"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "minProperties": 1
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ciObservation"
+          }
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ciJob"
+          }
+        },
+        "migration": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "baseline_revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "baseline_run_id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "baseline_conclusion": {
+              "enum": [
+                "success",
+                "failure",
+                "cancelled",
+                "skipped",
+                "neutral",
+                "timed_out",
+                "action_required",
+                "pending"
+              ]
+            },
+            "upstream_review": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "fixture_equivalence": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "resolved_diff": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "rollback": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "required_contexts_readback": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "review": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "phase": {
+              "enum": [
+                "candidate",
+                "merged"
+              ]
+            },
+            "main_run": {
+              "$ref": "#/$defs/ciJob"
+            }
+          },
+          "required": [
+            "baseline_revision",
+            "baseline_run_id",
+            "baseline_conclusion",
+            "upstream_review",
+            "fixture_equivalence",
+            "resolved_diff",
+            "rollback",
+            "required_contexts_readback",
+            "review",
+            "phase"
+          ]
+        },
+        "adoption_review": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$"
+        },
+        "security_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "readback",
+            "reviewer",
+            "review_date",
+            "alerts_enabled",
+            "security_updates_enabled",
+            "routine_updates_preserved",
+            "relevant_alerts_reviewed",
+            "mitigations_reviewed"
+          ],
+          "properties": {
+            "readback": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "reviewer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "review_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "alerts_enabled": {
+              "type": "boolean"
+            },
+            "security_updates_enabled": {
+              "type": "boolean"
+            },
+            "routine_updates_preserved": {
+              "type": "boolean"
+            },
+            "relevant_alerts_reviewed": {
+              "type": "boolean"
+            },
+            "mitigations_reviewed": {
+              "type": "boolean"
+            }
+          }
+        },
+        "gate_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "review",
+            "reviewer",
+            "required_contexts_readback",
+            "required_contexts",
+            "negative_gate_cases",
+            "real_apis_no_shims",
+            "all_scenarios_covered",
+            "all_mandatory_jobs_preserved"
+          ],
+          "properties": {
+            "review": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "reviewer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required_contexts_readback": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "required_contexts": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "negative_gate_cases": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "failure",
+                  "cancelled",
+                  "skipped",
+                  "neutral",
+                  "missing"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "real_apis_no_shims": {
+              "type": "boolean"
+            },
+            "all_scenarios_covered": {
+              "type": "boolean"
+            },
+            "all_mandatory_jobs_preserved": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "repository",
+        "source_revision",
+        "subject_files",
+        "cells",
+        "jobs"
+      ]
     }
   }
 }
