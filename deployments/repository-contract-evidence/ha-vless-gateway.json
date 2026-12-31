@@ -1,0 +1,1150 @@
+{
+  "schema_version": 1,
+  "repository": "NikaSir/ha-vless-gateway",
+  "source_revision": "aa6b94db106b694c946bb48f22c6618d49b51acc",
+  "subject_files": {
+    ".github/dependabot.yml": "5e54c7e473646e7b15345ac8dc7749922495be1cac57135cdf3cde5e4d20911f",
+    ".github/workflows/publish-hacs-release.yml": "f2b1afc4e9994c8c8f2b9a478d2bf2043c8c7f39efb09f9f2fc7a73d87a1d4d8",
+    ".github/workflows/repository-checks.yml": "7bb6c14163be918ead3639e75bd72fa42df800203ee17567afd18bb6538a7a2d",
+    "custom_components/vless_gateway/manifest.json": "7d072726b56a121e9818daf64353e42aa78fa87c308e5bb6232ec64d8d3f2e69",
+    "docs/CI_TEST_ENVIRONMENT.md": "62a582c3b5a3450c93ad4a02e47ed0e614e053badf05bbb294029c12aba9b9c8",
+    "docs/RELEASES.md": "170e28db9c508d4d93f0521fc501ab4184a1d0bd85421930ca4dee8f075dafd8",
+    "docs/ci_test_environment.json": "ab93972c33ce6bf56c06afd879fc9f38a6b4f41c819f8321f844a8ab345687e3",
+    "hacs.json": "bfa963d81dfd290467bf133e840ef110ef54a4a06d9d906eaa7b41ed43419b2d",
+    "requirements.test.txt": "1943f1ee6a92050c22dec5aab011dc3f84511b9b3ad0d5e582f4bb5e1aaeb918",
+    "scripts/check_ci_dependency_policy.py": "3b2d2367a1e5dc1b8cdfcc68e9fa042a6f1dca73486a4291bbfd1f20fca7a8a8",
+    "tests/test_ci_dependency_policy.py": "9f2ec23d06a5f153720e73b4c47a161e259a73f7b3657a5d524e3ca367d2fff9",
+    "tests/test_required_ci_gate.py": "7458d4db3d7bc5c1b656a1a1f8d446eca71720a973fd11d01475d99984b545be"
+  },
+  "cells": [
+    {
+      "id": "current-314",
+      "run_id": 52968334872,
+      "job_id": 163997871678,
+      "source_revision": "aa6b94db106b694c946bb48f22c6618d49b51acc",
+      "conclusion": "success",
+      "python": "3.14.10",
+      "runner": "ubuntu-24.04",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "installer": "pip 26.2.2",
+      "resolved": {
+        "uv": "0.12.23",
+        "grpcio": "1.86.1",
+        "pytest-unordered": "0.8.0",
+        "pyopenssl": "26.4.0",
+        "pytest-freezer": "0.4.9",
+        "pyproject-hooks": "1.3.3",
+        "yarl": "1.25.1",
+        "sentence-stream": "1.4.0",
+        "pydantic-core": "2.46.5",
+        "lru-dict": "1.4.1",
+        "annotated-types": "0.9.0",
+        "certifi": "2026.11.20",
+        "requests-mock": "1.12.1",
+        "josepy": "2.4.0",
+        "bluetooth-auto-recovery": "1.7.2",
+        "nab-index": "0.0.35",
+        "awesomeversion": "25.8.0",
+        "uart-devices": "0.1.1",
+        "idna": "3.22",
+        "frozenlist": "1.8.0",
+        "installer": "1.1.0",
+        "pytest-github-actions-annotate-failures": "0.4.2",
+        "execnet": "2.1.2",
+        "greenlet": "3.5.6",
+        "markdown-it-py": "4.4.0",
+        "pycognito": "2024.5.1",
+        "pyyaml": "6.0.3",
+        "httpcore": "1.0.9",
+        "ciso8601": "2.3.3",
+        "dbus-fast": "5.2.0",
+        "attrs": "26.1.0",
+        "aiohttp": "3.14.4",
+        "botocore": "1.45.11",
+        "fnv-hash-fast": "2.0.3",
+        "pytest-picked": "0.5.1",
+        "atomicwrites-homeassistant": "1.4.1",
+        "boto3": "1.45.11",
+        "numpy": "2.3.2",
+        "tzdata": "2026.6",
+        "text-unidecode": "1.3",
+        "hass-nabucasa": "2.7.0",
+        "pyric": "0.1.6.3",
+        "pytest-timeout": "2.4.0",
+        "bcrypt": "5.0.0",
+        "regex": "2026.12.32",
+        "boolean-py": "5.0",
+        "pytest-codspeed": "5.0.3",
+        "standard-aifc": "3.13.0",
+        "aiosignal": "1.4.0",
+        "rich": "15.0.0",
+        "python-slugify": "9.1.2",
+        "pygments": "2.21.1",
+        "bluetooth-adapters": "2.4.0",
+        "pytest-socket": "0.8.1",
+        "typing-extensions": "4.16.0",
+        "usb-devices": "0.5.1",
+        "backoff": "2.2.1",
+        "packaging": "26.4",
+        "pluggy": "1.7.0",
+        "ulid-transform": "2.2.9",
+        "aiozoneinfo": "0.2.3",
+        "habluetooth": "9.0.0",
+        "mock-open": "1.4.0",
+        "nab-resolver": "0.0.35",
+        "multidict": "6.9.1",
+        "voluptuous": "0.16.0",
+        "pytz": "2026.6",
+        "snitun": "0.47.0",
+        "python-dateutil": "4.0.0",
+        "syrupy": "6.1.1",
+        "bluetooth-data-tools": "1.29.24",
+        "iniconfig": "2.3.1",
+        "pygithub": "2.10.0",
+        "standard-telnetlib": "3.13.0",
+        "cffi": "2.1.1",
+        "requests": "2.34.2",
+        "typing-inspection": "0.4.5",
+        "pip": "26.2.2",
+        "envs": "1.4",
+        "urllib3": "2.8.1",
+        "aiohasupervisor": "0.6.0",
+        "aiohttp-fast-zlib": "0.3.0",
+        "psutil": "7.2.2",
+        "pytest-cov": "7.1.0",
+        "acme": "5.7.0",
+        "pycparser": "3.12",
+        "jmespath": "1.1.0",
+        "mdurl": "0.1.2",
+        "aiooui": "0.1.11",
+        "ifaddr": "0.2.0",
+        "coverage": "7.16.2",
+        "aiohttp-cors": "0.8.1",
+        "aiodns": "4.0.4",
+        "bleak-retry-connector": "4.7.1",
+        "orjson": "3.11.9",
+        "nab": "0.0.35",
+        "zeroconf": "0.151.5",
+        "mashumaro": "3.23",
+        "bleak": "3.1.0",
+        "nab-provider": "0.0.35",
+        "nab-markersets": "0.0.35",
+        "s3transfer": "0.19.5",
+        "pytest-asyncio": "1.4.0",
+        "charset-normalizer": "3.5.3",
+        "pytest-aiohttp": "1.1.1",
+        "pyjwt": "2.15.1",
+        "tqdm": "4.70.1",
+        "pyrfc3339": "2.1.2",
+        "httpx": "0.28.1",
+        "unidiff": "1.0.1",
+        "webrtc-models": "0.3.0",
+        "fnvhash": "0.2.1",
+        "annotatedyaml": "1.0.2",
+        "icmplib": "3.0.4",
+        "home-assistant-frontend": "20260930.2",
+        "aiogithubapi": "26.0.0",
+        "freezegun": "1.5.5",
+        "paho-mqtt": "2.1.0",
+        "audioop-lts": "0.2.2",
+        "truststore": "0.10.5",
+        "homeassistant": "2026.10.0",
+        "anyio": "4.17.0",
+        "pytest": "9.0.3",
+        "home-assistant-bluetooth": "2.0.0",
+        "probatio": "0.13.0",
+        "aiohttp-asyncmdnsresolver": "0.2.0",
+        "pynacl": "1.6.2",
+        "respx": "0.23.1",
+        "jinja2": "3.1.6",
+        "markupsafe": "3.0.4",
+        "pipdeptree": "4.2.5",
+        "pycares": "5.2.1",
+        "propcache": "0.5.4",
+        "pydantic": "2.13.5",
+        "psutil-home-assistant": "0.0.1",
+        "sqlalchemy": "2.0.54",
+        "h11": "0.16.0",
+        "btsocket": "0.3.1",
+        "nab-project": "0.0.35",
+        "astral": "2.2",
+        "cronsim": "2.7",
+        "cryptography": "50.0.1",
+        "async-interrupt": "1.2.2",
+        "pytest-homeassistant-custom-component": "0.13.371",
+        "pytest-xdist": "3.8.0",
+        "pillow": "12.3.0",
+        "license-expression": "30.4.4",
+        "nab-candidates": "0.0.35",
+        "aiohappyeyeballs": "2.7.1",
+        "tomli": "2.5.0",
+        "standard-chunk": "3.13.0",
+        "securetar": "2026.4.1"
+      },
+      "metadata_requires": {
+        "uv": [],
+        "grpcio": [
+          "grpcio-tools>=1.86.1; extra == \"protobuf\"",
+          "typing-extensions~=4.12"
+        ],
+        "pytest-unordered": [
+          "pytest>=7.0.0"
+        ],
+        "pyopenssl": [
+          "cryptography<51,>=49.0.0",
+          "pretend; extra == \"test\"",
+          "pytest-rerunfailures; extra == \"test\"",
+          "pytest>=3.0.1; extra == \"test\"",
+          "sphinx!=5.2.0,!=5.2.0.post0,!=7.2.5; extra == \"docs\"",
+          "sphinx_rtd_theme; extra == \"docs\"",
+          "typing-extensions>=4.9; python_version < \"3.13\""
+        ],
+        "pytest-freezer": [
+          "freezegun >= 1.1",
+          "pytest >= 3.6"
+        ],
+        "pyproject-hooks": [],
+        "yarl": [
+          "idna>=2.0",
+          "multidict>=4.0",
+          "propcache>=0.2.1"
+        ],
+        "sentence-stream": [
+          "black==24.8.0; extra == \"dev\"",
+          "build==1.2.2; extra == \"dev\"",
+          "flake8==7.2.0; extra == \"dev\"",
+          "mypy==1.14.0; extra == \"dev\"",
+          "pylint==3.2.7; extra == \"dev\"",
+          "pytest-asyncio==1.1.0; extra == \"dev\"",
+          "pytest==8.3.5; extra == \"dev\"",
+          "regex>=2024.11.6",
+          "tox==4.26.0; extra == \"dev\""
+        ],
+        "pydantic-core": [
+          "typing-extensions>=4.14.1"
+        ],
+        "lru-dict": [
+          "pytest; extra == \"test\""
+        ],
+        "annotated-types": [],
+        "certifi": [],
+        "requests-mock": [
+          "fixtures ; extra == 'fixture'",
+          "requests <3,>=2.22"
+        ],
+        "josepy": [
+          "cryptography (>=1.5)",
+          "sphinx (>=4.3.0) ; extra == \"docs\"",
+          "sphinx-rtd-theme (>=1.0) ; extra == \"docs\""
+        ],
+        "bluetooth-auto-recovery": [
+          "PyRIC (>=0.1.6.3)",
+          "Sphinx (>=8.1.3,<9) ; extra == \"docs\"",
+          "async-timeout (>=5.0.1) ; python_version < \"3.11\"",
+          "bluetooth-adapters (>=2.4.0)",
+          "btsocket (>=0.2.0)",
+          "myst-parser (>=4.0.1,<4.1) ; extra == \"docs\"",
+          "sphinx-rtd-theme (>=3.1.0,<4) ; extra == \"docs\"",
+          "usb-devices (>=0.5.1)"
+        ],
+        "nab-index": [
+          "httpx2[http2]>=2.0; extra == 'httpx2'",
+          "httpx[http2]>=0.28; extra == 'httpx'",
+          "packaging>=26.4",
+          "truststore>=0.10; extra == 'httpx'",
+          "truststore>=0.10; extra == 'httpx2'",
+          "truststore>=0.10; extra == 'urllib3'",
+          "urllib3>=2.0; extra == 'urllib3'"
+        ],
+        "awesomeversion": [
+          "black>=25.1; extra == 'dev'",
+          "isort>=6.0.1; extra == 'dev'",
+          "mypy>=1.16; extra == 'dev'",
+          "pylint>=3.3.7; extra == 'dev'",
+          "pytest-codspeed>=3.2.0; extra == 'dev'",
+          "pytest-cov>=6.2.1; extra == 'dev'",
+          "pytest-snapshot>=0.9.0; extra == 'dev'",
+          "pytest-timeout>=2.4.0; extra == 'dev'",
+          "pytest>=8.4.1; extra == 'dev'"
+        ],
+        "uart-devices": [],
+        "idna": [
+          "coverage >= 7.10.0 ; extra == \"all\"",
+          "hypothesis >= 6.141.1 ; extra == \"all\"",
+          "mypy >= 1.11.2 ; extra == \"all\"",
+          "pytest >= 8.3.2 ; extra == \"all\"",
+          "ruff >= 0.16.0 ; extra == \"all\"",
+          "ty >= 0.0.37 ; extra == \"all\""
+        ],
+        "frozenlist": [],
+        "installer": [],
+        "pytest-github-actions-annotate-failures": [
+          "pytest>=7.0.0"
+        ],
+        "execnet": [
+          "hatch; extra == 'testing'",
+          "pre-commit; extra == 'testing'",
+          "pytest; extra == 'testing'",
+          "tox; extra == 'testing'"
+        ],
+        "greenlet": [
+          "Sphinx; extra == \"docs\"",
+          "furo; extra == \"docs\"",
+          "objgraph; extra == \"test\"",
+          "psutil; extra == \"test\"",
+          "setuptools; extra == \"test\""
+        ],
+        "markdown-it-py": [
+          "coverage ; extra == \"coverage\"",
+          "flit_core>=3.4,<5 ; extra == \"testing\"",
+          "gprof2dot ; extra == \"profiling\"",
+          "ipykernel ; extra == \"rtd\"",
+          "jupyter_sphinx ; extra == \"rtd\"",
+          "linkify-it-py>=2.2.1,<3 ; extra == \"linkify\"",
+          "markdown-it-pyrs ; extra == \"compare\"",
+          "markdown~=3.4 ; extra == \"compare\"",
+          "mdit-py-plugins>=0.5.0 ; extra == \"plugins\"",
+          "mdit-py-plugins>=0.5.0 ; extra == \"rtd\"",
+          "mdurl~=0.1",
+          "mistletoe~=1.0 ; extra == \"compare\"",
+          "mistune~=3.0 ; extra == \"compare\"",
+          "myst-parser ; extra == \"rtd\"",
+          "panflute>=2.3,<4.0 ; extra == \"compare\"",
+          "psutil ; extra == \"benchmarking\"",
+          "pytest ; extra == \"benchmarking\"",
+          "pytest ; extra == \"testing\"",
+          "pytest-benchmark ; extra == \"benchmarking\"",
+          "pytest-cov ; extra == \"coverage\"",
+          "pytest-regressions ; extra == \"testing\"",
+          "pytest-timeout ; extra == \"testing\"",
+          "pyyaml ; extra == \"rtd\"",
+          "requests ; extra == \"testing\"",
+          "sphinx ; extra == \"rtd\"",
+          "sphinx-book-theme~=1.0 ; extra == \"rtd\"",
+          "sphinx-copybutton ; extra == \"rtd\"",
+          "sphinx-design ; extra == \"rtd\""
+        ],
+        "pycognito": [
+          "boto3 >=1.10.49",
+          "envs >=1.3",
+          "pyjwt[crypto] >=2.8.0",
+          "requests >=2.22.0"
+        ],
+        "pyyaml": [],
+        "httpcore": [
+          "anyio<5.0,>=4.0; extra == 'asyncio'",
+          "certifi",
+          "h11>=0.16",
+          "h2<5,>=3; extra == 'http2'",
+          "socksio==1.*; extra == 'socks'",
+          "trio<1.0,>=0.22.0; extra == 'trio'"
+        ],
+        "ciso8601": [],
+        "dbus-fast": [],
+        "attrs": [],
+        "aiohttp": [
+          "Brotli>=1.2; (platform_python_implementation == \"CPython\" and sys_platform != \"android\" and sys_platform != \"ios\") and extra == \"speedups\"",
+          "aiodns>=3.3.0; (sys_platform != \"android\" and sys_platform != \"ios\") and extra == \"speedups\"",
+          "aiohappyeyeballs>=2.5.0",
+          "aiosignal>=1.4.0",
+          "async-timeout<6.0,>=4.0; python_version < \"3.11\"",
+          "attrs>=17.3.0",
+          "backports.zstd; (platform_python_implementation == \"CPython\" and python_version < \"3.14\" and sys_platform != \"android\" and sys_platform != \"ios\") and extra == \"speedups\"",
+          "brotlicffi>=1.2; platform_python_implementation != \"CPython\" and extra == \"speedups\"",
+          "frozenlist>=1.1.1",
+          "multidict<7.0,>=4.5",
+          "propcache>=0.2.0",
+          "typing_extensions>=4.4; python_version < \"3.13\"",
+          "yarl<2.0,>=1.25.1"
+        ],
+        "botocore": [
+          "awscrt (==0.38.3) ; extra == 'crt'",
+          "jmespath (<2.0.0,>=0.7.1)",
+          "python-dateutil (<5,>=2.1)",
+          "urllib3 (!=2.2.0,<3,>=1.25.4)"
+        ],
+        "fnv-hash-fast": [
+          "fnvhash (>=0.1,<0.3)"
+        ],
+        "pytest-picked": [
+          "pytest >=3.7.0"
+        ],
+        "atomicwrites-homeassistant": [],
+        "boto3": [
+          "botocore (<1.46.0,>=1.45.11)",
+          "botocore[crt] (<2.0a0,>=1.21.0) ; extra == 'crt'",
+          "jmespath (<2.0.0,>=0.7.1)",
+          "s3transfer (<0.20.0,>=0.19.0)"
+        ],
+        "numpy": [],
+        "tzdata": [],
+        "text-unidecode": [],
+        "hass-nabucasa": [
+          "PyJWT>=2.8.0",
+          "acme==5.7.0",
+          "aiohttp>=3.6.1",
+          "atomicwrites-homeassistant==1.4.1",
+          "attrs>=19.3",
+          "ciso8601>=2.3.0",
+          "codespell==2.4.3; extra == \"test\"",
+          "cryptography>=42.0.0",
+          "freezegun==1.5.5; extra == \"test\"",
+          "grpcio<2,>=1.75.1",
+          "icmplib<4,>=3",
+          "josepy<3,>=2",
+          "mypy==2.3.1; extra == \"test\"",
+          "pre-commit-hooks==6.0.0; extra == \"test\"",
+          "pre-commit==4.6.2; extra == \"test\"",
+          "pycognito==2024.5.1",
+          "pylint==4.0.7; extra == \"test\"",
+          "pytest-aiohttp==1.1.1; extra == \"test\"",
+          "pytest-socket==0.8.1; extra == \"test\"",
+          "pytest-timeout==2.4.0; extra == \"test\"",
+          "pytest==9.1.1; extra == \"test\"",
+          "requests<3,>=2.0",
+          "ruff==0.16.4; extra == \"test\"",
+          "sentence-stream<2,>=1.2.0",
+          "snitun==0.47.0",
+          "syrupy==5.5.3; extra == \"test\"",
+          "tomli==2.4.1; extra == \"test\"",
+          "types-requests==2.33.0.20260712; extra == \"test\"",
+          "types_atomicwrites==1.4.5.1; extra == \"test\"",
+          "types_pyOpenSSL==24.1.0.20240722; extra == \"test\"",
+          "voluptuous>=0.15",
+          "webrtc-models<1.0.0",
+          "xmltodict==1.0.4; extra == \"test\"",
+          "yarl<2,>=1.20"
+        ],
+        "pyric": [],
+        "pytest-timeout": [
+          "pytest>=7.0.0"
+        ],
+        "bcrypt": [
+          "mypy; extra == \"typecheck\"",
+          "pytest!=3.3.0,>=3.2.1; extra == \"tests\""
+        ],
+        "regex": [],
+        "boolean-py": [
+          "Sphinx>=3.3.1; extra == \"docs\"",
+          "black; extra == \"linting\"",
+          "build; extra == \"dev\"",
+          "doc8>=0.8.1; extra == \"docs\"",
+          "isort; extra == \"linting\"",
+          "pycodestyle; extra == \"linting\"",
+          "pytest!=7.0.0,>=6; extra == \"testing\"",
+          "pytest-xdist>=2; extra == \"testing\"",
+          "sphinx-rtd-theme>=0.5.0; extra == \"docs\"",
+          "sphinxcontrib-apidoc>=0.3.0; extra == \"docs\"",
+          "twine; extra == \"dev\""
+        ],
+        "pytest-codspeed": [
+          "importlib-metadata>=8.5.0; python_version < \"3.10\"",
+          "pytest-benchmark~=5.0.0; extra == \"compat\"",
+          "pytest-xdist~=3.6.1; extra == \"compat\"",
+          "pytest>=3.8",
+          "rich>=13.8.1"
+        ],
+        "standard-aifc": [
+          "audioop-lts ; python_version >= \"3.13\"",
+          "standard-chunk ; python_version >= \"3.13\""
+        ],
+        "aiosignal": [
+          "frozenlist>=1.1.0",
+          "typing-extensions>=4.2; python_version < \"3.13\""
+        ],
+        "rich": [
+          "ipywidgets (>=7.5.1,<9) ; extra == \"jupyter\"",
+          "markdown-it-py (>=2.2.0)",
+          "pygments (>=2.13.0,<3.0.0)"
+        ],
+        "python-slugify": [
+          "Unidecode>=1.1.1; extra == \"unidecode\"",
+          "anyascii>=0.3.2; extra == \"anyascii\"",
+          "text-unidecode>=1.3"
+        ],
+        "pygments": [
+          "colorama>=0.4.6; extra == 'windows-terminal'"
+        ],
+        "bluetooth-adapters": [
+          "Sphinx (>=8.1.3,<9) ; extra == \"docs\"",
+          "aiooui (>=0.1.1)",
+          "async-timeout (>=3.0.0) ; python_version < \"3.11\"",
+          "bleak (>=3.0.2)",
+          "dbus-fast (>=5.0.14) ; platform_system == \"Linux\"",
+          "myst-parser (>=4.0.1,<4.1) ; extra == \"docs\"",
+          "sphinx-rtd-theme (>=3.1.0,<4) ; extra == \"docs\"",
+          "uart-devices (>=0.1.0)",
+          "usb-devices (>=0.4.5)"
+        ],
+        "pytest-socket": [
+          "pytest>=7.0.0"
+        ],
+        "typing-extensions": [],
+        "usb-devices": [],
+        "backoff": [],
+        "packaging": [],
+        "pluggy": [],
+        "ulid-transform": [],
+        "aiozoneinfo": [
+          "backports.zoneinfo (>=0.2.0) ; python_version < \"3.9\"",
+          "tzdata (>=2024.1)"
+        ],
+        "habluetooth": [
+          "async-interrupt (>=1.1.1)",
+          "bleak (>=3.1.0)",
+          "bleak-retry-connector (>=4.7.1)",
+          "bluetooth-adapters (>=2.4.0)",
+          "bluetooth-auto-recovery (>=1.7.1)",
+          "bluetooth-data-tools (>=1.29.24)",
+          "btsocket (>=0.3.0)",
+          "dbus-fast (>=5.2.0) ; platform_system == \"Linux\""
+        ],
+        "mock-open": [],
+        "nab-resolver": [],
+        "multidict": [
+          "typing-extensions>=4.1.0; python_version < \"3.11\""
+        ],
+        "voluptuous": [],
+        "pytz": [],
+        "snitun": [
+          "aiohttp>=3.9.3",
+          "covdefaults==2.3.0; extra == \"test\"",
+          "cryptography>=38.0.0",
+          "pytest-aiohttp==1.1.0; extra == \"test\"",
+          "pytest-codspeed==5.0.3; extra == \"test\"",
+          "pytest-cov==7.1.0; extra == \"test\"",
+          "pytest-timeout==2.4.0; extra == \"test\"",
+          "pytest==9.0.3; extra == \"test\"",
+          "ruff==0.15.15; extra == \"lint\"",
+          "trustme==1.2.1; extra == \"test\""
+        ],
+        "python-dateutil": [
+          "tzdata"
+        ],
+        "syrupy": [
+          "pytest>=8.0.0"
+        ],
+        "bluetooth-data-tools": [
+          "Sphinx (>=5,<9) ; extra == \"docs\"",
+          "cryptography (>=47.0.0)",
+          "myst-parser (>=0.18,<4.1) ; extra == \"docs\"",
+          "sphinx-rtd-theme (>=1,<4) ; extra == \"docs\""
+        ],
+        "iniconfig": [],
+        "pygithub": [
+          "pyjwt[crypto]>=2.4.0",
+          "pynacl>=1.4.0",
+          "requests>=2.14.0",
+          "typing-extensions>=4.5.0",
+          "urllib3>=1.26.0"
+        ],
+        "standard-telnetlib": [],
+        "cffi": [
+          "pycparser; implementation_name != \"PyPy\""
+        ],
+        "requests": [
+          "PySocks!=1.5.7,>=1.5.6; extra == \"socks\"",
+          "certifi>=2023.5.7",
+          "chardet<8,>=3.0.2; extra == \"use-chardet-on-py3\"",
+          "charset_normalizer<4,>=2",
+          "idna<4,>=2.5",
+          "urllib3<3,>=1.26"
+        ],
+        "typing-inspection": [
+          "typing-extensions>=4.15.0"
+        ],
+        "pip": [],
+        "envs": [
+          "Jinja2[cli] (>=3.0.3,<4.0.0); extra == \"cli\"",
+          "click[cli] (>=8.0.3,<9.0.0); extra == \"cli\"",
+          "terminaltables[cli] (>=3.1.10,<4.0.0); extra == \"cli\""
+        ],
+        "urllib3": [
+          "backports-zstd>=1.0.0; (python_version < '3.14') and extra == 'zstd'",
+          "brotli>=1.2.0; (platform_python_implementation == 'CPython') and extra == 'brotli'",
+          "brotlicffi>=1.2.1.0; (platform_python_implementation != 'CPython') and extra == 'brotli'",
+          "h2<5,>=4; extra == 'h2'",
+          "pysocks!=1.5.7,<2.0,>=1.5.6; extra == 'socks'"
+        ],
+        "aiohasupervisor": [
+          "aiohttp<4.0.0,>=3.3.0",
+          "aiohttp==3.14.1; extra == \"dev\"",
+          "aiointercept==0.1.9; extra == \"dev\"",
+          "codespell==2.4.3; extra == \"dev\"",
+          "coverage==7.15.2; extra == \"dev\"",
+          "mashumaro<4.0,>=3.11",
+          "mashumaro==3.22; extra == \"dev\"",
+          "mypy==2.3.0; extra == \"dev\"",
+          "orjson<4.0.0,>=3.6.1",
+          "orjson==3.11.9; extra == \"dev\"",
+          "pre-commit==4.6.0; extra == \"dev\"",
+          "pytest-asyncio==1.4.0; extra == \"dev\"",
+          "pytest-cov==7.1.0; extra == \"dev\"",
+          "pytest-timeout==2.4.0; extra == \"dev\"",
+          "pytest==9.1.1; extra == \"dev\"",
+          "ruff==0.15.22; extra == \"dev\"",
+          "yamllint==1.38.0; extra == \"dev\""
+        ],
+        "aiohttp-fast-zlib": [
+          "aiohttp (>=3.9.0)",
+          "isal (>=1.6.1) ; extra == \"isal\"",
+          "zlib_ng (>=0.4.3) ; extra == \"zlib-ng\""
+        ],
+        "psutil": [
+          "abi3audit ; extra == 'dev'",
+          "black ; extra == 'dev'",
+          "check-manifest ; extra == 'dev'",
+          "colorama ; (os_name == \"nt\") and extra == 'dev'",
+          "coverage ; extra == 'dev'",
+          "packaging ; extra == 'dev'",
+          "psleak ; extra == 'dev'",
+          "psleak ; extra == 'test'",
+          "pylint ; extra == 'dev'",
+          "pyperf ; extra == 'dev'",
+          "pypinfo ; extra == 'dev'",
+          "pyreadline3 ; (os_name == \"nt\") and extra == 'dev'",
+          "pytest ; extra == 'dev'",
+          "pytest ; extra == 'test'",
+          "pytest-cov ; extra == 'dev'",
+          "pytest-instafail ; extra == 'dev'",
+          "pytest-instafail ; extra == 'test'",
+          "pytest-xdist ; extra == 'dev'",
+          "pytest-xdist ; extra == 'test'",
+          "pywin32 ; (os_name == \"nt\" and implementation_name != \"pypy\") and extra == 'dev'",
+          "pywin32 ; (os_name == \"nt\" and implementation_name != \"pypy\") and extra == 'test'",
+          "requests ; extra == 'dev'",
+          "rstcheck ; extra == 'dev'",
+          "ruff ; extra == 'dev'",
+          "setuptools ; extra == 'dev'",
+          "setuptools ; extra == 'test'",
+          "sphinx ; extra == 'dev'",
+          "sphinx-rtd-theme ; extra == 'dev'",
+          "toml-sort ; extra == 'dev'",
+          "twine ; extra == 'dev'",
+          "validate-pyproject[all] ; extra == 'dev'",
+          "virtualenv ; extra == 'dev'",
+          "vulture ; extra == 'dev'",
+          "wheel ; (os_name == \"nt\" and implementation_name != \"pypy\") and extra == 'dev'",
+          "wheel ; (os_name == \"nt\" and implementation_name != \"pypy\") and extra == 'test'",
+          "wheel ; extra == 'dev'",
+          "wmi ; (os_name == \"nt\" and implementation_name != \"pypy\") and extra == 'dev'",
+          "wmi ; (os_name == \"nt\" and implementation_name != \"pypy\") and extra == 'test'"
+        ],
+        "pytest-cov": [
+          "coverage[toml]>=7.10.6",
+          "pluggy>=1.2",
+          "process-tests; extra == 'testing'",
+          "pytest-xdist; extra == 'testing'",
+          "pytest>=7",
+          "virtualenv; extra == 'testing'"
+        ],
+        "acme": [
+          "PyOpenSSL>=25.0.0",
+          "Sphinx>=1.0; extra == \"docs\"",
+          "cryptography>=43.0.0",
+          "josepy>=2.0.0",
+          "pyrfc3339",
+          "pytest-xdist; extra == \"test\"",
+          "pytest; extra == \"test\"",
+          "requests>=2.25.1",
+          "sphinx_rtd_theme; extra == \"docs\"",
+          "typing-extensions; extra == \"test\""
+        ],
+        "pycparser": [],
+        "jmespath": [],
+        "mdurl": [],
+        "aiooui": [],
+        "ifaddr": [],
+        "coverage": [
+          "tomli; python_full_version <= \"3.11.0a6\" and extra == \"toml\""
+        ],
+        "aiohttp-cors": [
+          "aiohttp>=3.9"
+        ],
+        "aiodns": [
+          "pycares<6,>=5.0.0"
+        ],
+        "bleak-retry-connector": [
+          "async-timeout (>=3.0.0) ; python_version < \"3.11\"",
+          "bleak (>=3.0.2)",
+          "bluetooth-adapters (>=2.3.0) ; platform_system == \"Linux\"",
+          "dbus-fast (>=5.0.22) ; platform_system == \"Linux\""
+        ],
+        "orjson": [],
+        "nab": [
+          "nab-candidates==0.0.35",
+          "nab-index[httpx2]==0.0.35; extra == 'httpx2'",
+          "nab-index[httpx]==0.0.35; extra == 'httpx'",
+          "nab-index[urllib3]==0.0.35",
+          "nab-markersets==0.0.35",
+          "nab-project==0.0.35",
+          "nab-provider==0.0.35",
+          "nab-resolver==0.0.35",
+          "packaging>=26.4",
+          "tomli>=2.2"
+        ],
+        "zeroconf": [
+          "ifaddr (>=0.1.7)"
+        ],
+        "mashumaro": [
+          "msgpack>=0.5.6; extra == \"msgpack\"",
+          "orjson; extra == \"orjson\"",
+          "pyyaml>=3.13; extra == \"yaml\"",
+          "tomli-w>=1.0; extra == \"toml\"",
+          "tomli>=1.1.0; python_version < \"3.11\" and extra == \"toml\"",
+          "typing_extensions>=4.14.0"
+        ],
+        "bleak": [
+          "async-timeout>=3.0.0 ; python_full_version < '3.11'",
+          "bleak-pythonista>=0.1.1 ; extra == 'pythonista'",
+          "dbus-fast>=4.0.0 ; sys_platform == 'linux'",
+          "pyobjc-core>=10.3 ; sys_platform == 'darwin'",
+          "pyobjc-framework-corebluetooth>=10.3 ; sys_platform == 'darwin'",
+          "pyobjc-framework-libdispatch>=10.3 ; sys_platform == 'darwin'",
+          "typing-extensions>=4.7.0 ; python_full_version < '3.12'",
+          "winrt-runtime>=3.1 ; sys_platform == 'win32'",
+          "winrt-windows-devices-bluetooth-advertisement>=3.1 ; sys_platform == 'win32'",
+          "winrt-windows-devices-bluetooth-genericattributeprofile>=3.1 ; sys_platform == 'win32'",
+          "winrt-windows-devices-bluetooth>=3.1 ; sys_platform == 'win32'",
+          "winrt-windows-devices-enumeration>=3.1 ; sys_platform == 'win32'",
+          "winrt-windows-devices-radios>=3.1 ; sys_platform == 'win32'",
+          "winrt-windows-foundation-collections>=3.1 ; sys_platform == 'win32'",
+          "winrt-windows-foundation>=3.1 ; sys_platform == 'win32'",
+          "winrt-windows-storage-streams>=3.1 ; sys_platform == 'win32'"
+        ],
+        "nab-provider": [
+          "nab-candidates==0.0.35",
+          "nab-index==0.0.35",
+          "nab-markersets==0.0.35",
+          "nab-resolver==0.0.35",
+          "packaging>=26.4"
+        ],
+        "nab-markersets": [
+          "packaging>=26.4"
+        ],
+        "s3transfer": [
+          "botocore (<2.0a.0,>=1.37.4)",
+          "botocore[crt] (<2.0a.0,>=1.37.4) ; extra == 'crt'"
+        ],
+        "pytest-asyncio": [
+          "backports-asyncio-runner<2,>=1.1; python_version < \"3.11\"",
+          "coverage>=6.2; extra == \"testing\"",
+          "hypothesis>=5.7.1; extra == \"testing\"",
+          "pytest<10,>=8.4",
+          "sphinx-rtd-theme>=1; extra == \"docs\"",
+          "sphinx-tabs>=3.5; extra == \"docs\"",
+          "sphinx>=5.3; extra == \"docs\"",
+          "typing-extensions>=4.12; python_version < \"3.13\""
+        ],
+        "charset-normalizer": [],
+        "pytest-aiohttp": [
+          "aiohttp>=3.11.0",
+          "coverage==7.14.1; extra == \"testing\"",
+          "mypy==2.1.0; extra == \"testing\"",
+          "pytest-asyncio>=0.17.2",
+          "pytest>=6.1.0"
+        ],
+        "pyjwt": [
+          "cryptography>=3.4.0; extra == \"crypto\"",
+          "typing_extensions>=4.0; python_version < \"3.11\""
+        ],
+        "tqdm": [
+          "colorama; platform_system == \"Windows\"",
+          "envwrap; extra == \"discord\"",
+          "envwrap; extra == \"slack\"",
+          "envwrap; extra == \"telegram\"",
+          "ipywidgets>=6; extra == \"notebook\"",
+          "requests; extra == \"discord\"",
+          "requests; extra == \"telegram\"",
+          "slack-sdk; extra == \"slack\""
+        ],
+        "pyrfc3339": [],
+        "httpx": [
+          "anyio",
+          "brotli; (platform_python_implementation == 'CPython') and extra == 'brotli'",
+          "brotlicffi; (platform_python_implementation != 'CPython') and extra == 'brotli'",
+          "certifi",
+          "click==8.*; extra == 'cli'",
+          "h2<5,>=3; extra == 'http2'",
+          "httpcore==1.*",
+          "idna",
+          "pygments==2.*; extra == 'cli'",
+          "rich<14,>=10; extra == 'cli'",
+          "socksio==1.*; extra == 'socks'",
+          "zstandard>=0.18.0; extra == 'zstd'"
+        ],
+        "unidiff": [],
+        "webrtc-models": [
+          "mashumaro~=3.13",
+          "orjson>=3.10.7"
+        ],
+        "fnvhash": [],
+        "annotatedyaml": [
+          "propcache (>0.1)",
+          "pyyaml (>=6.0.1)",
+          "voluptuous (>0.15)"
+        ],
+        "icmplib": [],
+        "home-assistant-frontend": [],
+        "aiogithubapi": [
+          "aiohttp>=3.8",
+          "backoff<3"
+        ],
+        "freezegun": [
+          "python-dateutil>=2.7"
+        ],
+        "paho-mqtt": [
+          "pysocks; extra == 'proxy'"
+        ],
+        "audioop-lts": [],
+        "truststore": [],
+        "homeassistant": [
+          "Jinja2==3.1.6",
+          "Pillow==12.3.0",
+          "PyJWT==2.15.1",
+          "PyYAML==6.0.3",
+          "SQLAlchemy==2.0.54",
+          "aiodns==4.0.4",
+          "aiogithubapi==26.0.0",
+          "aiohttp-asyncmdnsresolver==0.2.0",
+          "aiohttp-fast-zlib==0.3.0",
+          "aiohttp==3.14.4",
+          "aiohttp_cors==0.8.1",
+          "aiozoneinfo==0.2.3",
+          "annotatedyaml==1.0.2",
+          "astral==2.2",
+          "async-interrupt==1.2.2",
+          "atomicwrites-homeassistant==1.4.1",
+          "attrs==26.1.0",
+          "audioop-lts==0.2.2",
+          "awesomeversion==25.8.0",
+          "bcrypt==5.0.0",
+          "certifi>=2021.5.30",
+          "ciso8601==2.3.3",
+          "cronsim==2.7",
+          "cryptography==50.0.1",
+          "fnv-hash-fast==2.0.3",
+          "hass-nabucasa==2.7.0",
+          "home-assistant-bluetooth==2.0.0",
+          "httpx==0.28.1",
+          "ifaddr==0.2.0",
+          "lru-dict==1.4.1",
+          "orjson==3.11.9",
+          "packaging>=23.1",
+          "probatio==0.13.0",
+          "propcache==0.5.4",
+          "psutil-home-assistant==0.0.1",
+          "pyopenssl==26.4.0",
+          "python-slugify==9.1.2",
+          "requests==2.34.2",
+          "securetar==2026.4.1",
+          "standard-aifc==3.13.0",
+          "standard-telnetlib==3.13.0",
+          "typing-extensions<5.0,>=4.16.0",
+          "ulid-transform==2.2.9",
+          "urllib3>=2.0",
+          "uv==0.12.23",
+          "webrtc-models==0.3.0",
+          "yarl==1.25.1",
+          "zeroconf==0.151.5"
+        ],
+        "anyio": [
+          "idna>=2.8",
+          "trio>=0.32.0; extra == \"trio\"",
+          "typing_extensions>=4.16.0; python_version < \"3.15\""
+        ],
+        "pytest": [
+          "argcomplete; extra == \"dev\"",
+          "attrs>=19.2; extra == \"dev\"",
+          "colorama>=0.4; sys_platform == \"win32\"",
+          "exceptiongroup>=1; python_version < \"3.11\"",
+          "hypothesis>=3.56; extra == \"dev\"",
+          "iniconfig>=1.0.1",
+          "mock; extra == \"dev\"",
+          "packaging>=22",
+          "pluggy<2,>=1.5",
+          "pygments>=2.7.2",
+          "requests; extra == \"dev\"",
+          "setuptools; extra == \"dev\"",
+          "tomli>=1; python_version < \"3.11\"",
+          "xmlschema; extra == \"dev\""
+        ],
+        "home-assistant-bluetooth": [
+          "habluetooth (>=4.0)"
+        ],
+        "probatio": [],
+        "aiohttp-asyncmdnsresolver": [
+          "aiodns>=3.2.0",
+          "aiohttp>=3.10.0",
+          "zeroconf>=0.142.0"
+        ],
+        "pynacl": [
+          "cffi>=1.4.1; platform_python_implementation != \"PyPy\" and python_version < \"3.9\"",
+          "cffi>=2.0.0; platform_python_implementation != \"PyPy\" and python_version >= \"3.9\"",
+          "hypothesis>=3.27.0; extra == \"tests\"",
+          "pytest-cov>=2.10.1; extra == \"tests\"",
+          "pytest-xdist>=3.5.0; extra == \"tests\"",
+          "pytest>=7.4.0; extra == \"tests\"",
+          "sphinx<7; extra == \"docs\"",
+          "sphinx_rtd_theme; extra == \"docs\""
+        ],
+        "respx": [
+          "httpx>=0.25.0"
+        ],
+        "jinja2": [
+          "Babel>=2.7 ; extra == \"i18n\"",
+          "MarkupSafe>=2.0"
+        ],
+        "markupsafe": [],
+        "pipdeptree": [
+          "nab-index>=0.0.17",
+          "nab-project>=0.0.17",
+          "nab>=0.0.17"
+        ],
+        "pycares": [
+          "cffi>=1.5.0; python_version < \"3.14\"",
+          "cffi>=2.0.0b1; python_version >= \"3.14\"",
+          "idna>=2.1; extra == \"idna\""
+        ],
+        "propcache": [],
+        "pydantic": [
+          "annotated-types>=0.6.0",
+          "email-validator>=2.0.0; extra == 'email'",
+          "pydantic-core==2.46.5",
+          "typing-extensions>=4.14.1",
+          "typing-inspection>=0.4.2",
+          "tzdata; (python_version >= '3.9' and platform_system == 'Windows') and extra == 'timezone'"
+        ],
+        "psutil-home-assistant": [
+          "psutil"
+        ],
+        "sqlalchemy": [
+          "aiomysql>=0.2.0; extra == \"aiomysql\"",
+          "aioodbc; extra == \"aioodbc\"",
+          "aiosqlite; extra == \"aiosqlite\"",
+          "asyncmy>=0.2.12; extra == \"asyncmy\"",
+          "asyncpg; extra == \"postgresql-asyncpg\"",
+          "cx_oracle>=8; extra == \"oracle\"",
+          "greenlet>=1; extra == \"aiomysql\"",
+          "greenlet>=1; extra == \"aioodbc\"",
+          "greenlet>=1; extra == \"aiosqlite\"",
+          "greenlet>=1; extra == \"asyncio\"",
+          "greenlet>=1; extra == \"asyncmy\"",
+          "greenlet>=1; extra == \"postgresql-asyncpg\"",
+          "greenlet>=1; platform_machine == \"aarch64\" or (platform_machine == \"ppc64le\" or (platform_machine == \"x86_64\" or (platform_machine == \"amd64\" or (platform_machine == \"AMD64\" or (platform_machine == \"win32\" or platform_machine == \"WIN32\")))))",
+          "importlib-metadata; python_version < \"3.8\"",
+          "mariadb!=1.1.10,!=1.1.2,!=1.1.5,>=1.0.1; extra == \"mariadb-connector\"",
+          "mypy>=0.910; extra == \"mypy\"",
+          "mysql-connector-python; extra == \"mysql-connector\"",
+          "mysqlclient>=1.4.0; extra == \"mysql\"",
+          "oracledb>=1.0.1; extra == \"oracle-oracledb\"",
+          "pg8000>=1.29.1; extra == \"postgresql-pg8000\"",
+          "psycopg2-binary; extra == \"postgresql-psycopg2binary\"",
+          "psycopg2>=2.7; extra == \"postgresql\"",
+          "psycopg2cffi; extra == \"postgresql-psycopg2cffi\"",
+          "psycopg>=3.0.7; extra == \"postgresql-psycopg\"",
+          "psycopg[binary]>=3.0.7; extra == \"postgresql-psycopgbinary\"",
+          "pymssql; extra == \"mssql-pymssql\"",
+          "pymysql; extra == \"pymysql\"",
+          "pyodbc; extra == \"mssql\"",
+          "pyodbc; extra == \"mssql-pyodbc\"",
+          "sqlcipher3_binary; extra == \"sqlcipher\"",
+          "typing-extensions>=4.6.0",
+          "typing_extensions!=3.10.0.1; extra == \"aiosqlite\""
+        ],
+        "h11": [],
+        "btsocket": [
+          "bumpversion; extra == \"dev\"",
+          "bumpversion; extra == \"rel\"",
+          "coverage; extra == \"dev\"",
+          "coverage; extra == \"test\"",
+          "pycodestyle; extra == \"dev\"",
+          "pycodestyle; extra == \"test\"",
+          "pygments; extra == \"dev\"",
+          "pygments; extra == \"docs\"",
+          "sphinx; extra == \"dev\"",
+          "sphinx; extra == \"docs\"",
+          "sphinx_rtd_theme; extra == \"dev\"",
+          "sphinx_rtd_theme; extra == \"docs\"",
+          "twine; extra == \"dev\"",
+          "twine; extra == \"rel\""
+        ],
+        "nab-project": [
+          "installer>=1.1",
+          "nab-candidates==0.0.35",
+          "nab-index[urllib3]==0.0.35",
+          "nab-markersets==0.0.35",
+          "nab-provider==0.0.35",
+          "nab-resolver==0.0.35",
+          "packaging>=26.4",
+          "pyproject-hooks>=1.2",
+          "tomli>=2.2"
+        ],
+        "astral": [
+          "dataclasses ; python_version == \"3.6\"",
+          "pytz"
+        ],
+        "cronsim": [],
+        "cryptography": [
+          "bcrypt>=3.1.5 ; extra == 'ssh'",
+          "cffi>=2.0.0 ; platform_python_implementation != 'PyPy'",
+          "typing-extensions>=4.13.2 ; python_full_version < '3.11'"
+        ],
+        "async-interrupt": [],
+        "pytest-homeassistant-custom-component": [
+          "PyGithub==2.10.0",
+          "SQLAlchemy==2.0.54",
+          "aiohasupervisor==0.6.0",
+          "coverage==7.16.2",
+          "freezegun==1.5.5",
+          "homeassistant==2026.10.0",
+          "license-expression==30.4.4",
+          "mock-open==1.4.0",
+          "numpy==2.3.2",
+          "paho-mqtt==2.1.0",
+          "pipdeptree==4.2.5",
+          "pydantic==2.13.5",
+          "pytest-aiohttp==1.1.1",
+          "pytest-asyncio==1.4.0",
+          "pytest-codspeed==5.0.3",
+          "pytest-cov==7.1.0",
+          "pytest-freezer==0.4.9",
+          "pytest-github-actions-annotate-failures==0.4.2",
+          "pytest-picked==0.5.1",
+          "pytest-socket==0.8.1",
+          "pytest-timeout==2.4.0",
+          "pytest-unordered==0.8.0",
+          "pytest-xdist==3.8.0",
+          "pytest==9.0.3",
+          "requests-mock==1.12.1",
+          "requests==2.34.2",
+          "respx==0.23.1",
+          "sqlalchemy",
+          "syrupy==6.1.1",
+          "tqdm==4.70.1",
+          "unidiff==1.0.1"
+        ],
+        "pytest-xdist": [
+          "execnet>=2.1",
+          "filelock; extra == \"testing\"",
+          "psutil>=3.0; extra == \"psutil\"",
+          "pytest>=7.0.0",
+          "setproctitle; extra == \"setproctitle\""
+        ],
+        "pillow": [
+          "arro3-compute; extra == \"test-arrow\"",
+          "arro3-core; extra == \"test-arrow\"",
+          "coverage>=7.4.2; extra == \"tests\"",
+          "defusedxml; extra == \"tests\"",
+          "defusedxml; extra == \"xmp\"",
+          "furo; extra == \"docs\"",
+          "markdown2; extra == \"tests\"",
+          "nanoarrow; extra == \"test-arrow\"",
+          "olefile; extra == \"docs\"",
+          "olefile; extra == \"fpx\"",
+          "olefile; extra == \"mic\"",
+          "olefile; extra == \"tests\"",
+          "packaging; extra == \"tests\"",
+          "pyarrow; extra == \"test-arrow\"",
+          "pytest-cov; extra == \"tests\"",
+          "pytest-timeout; extra == \"tests\"",
+          "pytest-xdist; extra == \"tests\"",
+          "pytest; extra == \"tests\"",
+          "setuptools; extra == \"tests\"",
+          "sphinx-autobuild; extra == \"docs\"",
+          "sphinx-copybutton; extra == \"docs\"",
+          "sphinx-inline-tabs; extra == \"docs\"",
+          "sphinx>=8.2; extra == \"docs\"",
+          "sphinxext-opengraph; extra == \"docs\"",
+          "trove-classifiers>=2024.10.12; extra == \"tests\""
+        ],
+        "license-expression": [
+          "Sphinx>=5.0.2; extra == \"dev\"",
+          "boolean.py>=4.0",
+          "doc8>=0.11.2; extra == \"dev\"",
+          "pytest-xdist>=2; extra == \"dev\"",
+          "pytest>=7.0.1; extra == \"dev\"",
+          "ruff; extra == \"dev\"",
+          "sphinx-autobuild; extra == \"dev\"",
+          "sphinx-copybutton; extra == \"dev\"",
+          "sphinx-reredirects>=0.1.2; extra == \"dev\"",
+          "sphinx-rtd-dark-mode>=1.3.0; extra == \"dev\"",
+          "sphinx-rtd-theme>=1.0.0; extra == \"dev\"",
+          "sphinxcontrib-apidoc>=0.4.0; extra == \"dev\"",
+          "twine; extra == \"dev\""
+        ],
+        "nab-candidates": [
+          "nab-resolver==0.0.35",
+          "packaging>=26.4"
+        ],
+        "aiohappyeyeballs": [],
+        "tomli": [],
+        "standard-chunk": [],
+        "securetar": [
+          "PyNaCl",
+          "cryptography"
+        ]
+      },
+      "platform_prerequisites": [],
+      "manifest_minimum_requirements": [],
+      "checks": {
+        "Verify coordinator, config flow and real entity setup": "success",
+        "Verify installed dependencies and HA fixture API": "success",
+        "Verify declared test dependency policy": "success"
+      },
+      "clean_install": {
+        "step": "Install Home Assistant test runtime",
+        "command": "python -m pip install -r requirements.test.txt",
+        "conclusion": "success",
+        "graph_sha256": "ff3fbcef4a818fe76739aec31792d08ae0cf24ed49d3629b7c570e0d1da4d3ab"
+      },
+      "tests": {
+        "passed": 10,
+        "failed": 0,
+        "skips": [],
+        "executed": [
+          "tests.test_config_flow::test_duplicate_and_auth_failure",
+          "tests.test_config_flow::test_flow_validates_connection_and_stores_token_only_in_entry",
+          "tests.test_coordinator::test_refresh_failure_keeps_last_good_but_marks_unavailable",
+          "tests.test_setup::test_disabling_retrying_entry_removes_its_panel",
+          "tests.test_setup::test_existing_foreign_panel_survives_setup_and_unload",
+          "tests.test_setup::test_original_route_survives_first_failure_and_automatic_retry",
+          "tests.test_setup::test_panel_registered_during_version_lookup_is_preserved",
+          "tests.test_setup::test_real_platforms_register_roles_without_guessing_entity_ids",
+          "tests.test_setup::test_refresh_command_acknowledges_only_a_successful_poll",
+          "tests.test_setup::test_removing_retrying_entry_removes_its_panel"
+        ]
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "context": "repository-checks",
+      "run_id": 52968334872,
+      "job_id": 163997871678,
+      "source_revision": "aa6b94db106b694c946bb48f22c6618d49b51acc",
+      "conclusion": "success"
+    },
+    {
+      "context": "hassfest",
+      "run_id": 52968334872,
+      "job_id": 163997872002,
+      "source_revision": "aa6b94db106b694c946bb48f22c6618d49b51acc",
+      "conclusion": "success"
+    },
+    {
+      "context": "HACS validation",
+      "run_id": 52968334872,
+      "job_id": 163997872132,
+      "source_revision": "aa6b94db106b694c946bb48f22c6618d49b51acc",
+      "conclusion": "success"
+    },
+    {
+      "context": "validate",
+      "run_id": 52968334872,
+      "job_id": 163998993436,
+      "source_revision": "aa6b94db106b694c946bb48f22c6618d49b51acc",
+      "conclusion": "success"
+    }
+  ]
+}

@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install inspector dependencies
-        run: python -m pip install jsonschema==4.26.0 PyYAML==6.0.3
+        run: python -m pip install jsonschema==4.26.0 PyYAML==6.0.3 packaging==26.4
       - name: Validate profiles before fetching
         run: python scripts/nikas_repository_contract.py schema --registry deployments/repository-contracts
       - name: Fetch the exact recorded revisions
@@ -29,6 +29,7 @@ jobs:
           python scripts/nikas_repository_contract.py fleet \
             --registry deployments/repository-contracts \
             --repos-root "$RUNNER_TEMP/nikas-snapshots" \
+            --ci-evidence-root deployments/repository-contract-evidence \
             --json-output "$RUNNER_TEMP/nikas-results/report.json" \
             --markdown-output "$RUNNER_TEMP/nikas-results/report.md"
       - name: Preserve the result summary on failure

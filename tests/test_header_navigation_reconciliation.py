@@ -63,7 +63,7 @@ EXPECTED = {
         60,
     ),
     "ha-vless-gateway": (
-        "2195a32a13b85316bf726bb4cf296663f0f24f19",
+        "aa6b94db106b694c946bb48f22c6618d49b51acc",
         "custom_components/vless_gateway/frontend/vless-gateway-panel.js",
         24,
     ),

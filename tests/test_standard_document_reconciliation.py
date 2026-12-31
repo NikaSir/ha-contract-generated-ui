@@ -25,7 +25,7 @@ EXPECTED = {
         "pr": 59,
     },
     "ha-vless-gateway": {
-        "sha": "2195a32a13b85316bf726bb4cf296663f0f24f19",
+        "sha": "aa6b94db106b694c946bb48f22c6618d49b51acc",
         "id": "A44",
         "pr": 23,
     },

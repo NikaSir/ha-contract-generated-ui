@@ -11,8 +11,10 @@ Section 9.1 adds the CI dependency policy (CI-DEP-01 through CI-DEP-07).
 Inspector 1.1.0 and factual profile schema v2 add offline evaluation of these
 requirements. Schema v1 profiles remain readable, unchanged, and receive
 not_verified for the new requirements; successful schema validation is not a
-dependency-policy pass. Consumer profile adoption and defaults/mirror
-synchronization are separate reviewed changes. Existing mandatory checks and
+dependency-policy pass. Two pilot profiles (VLESS Gateway and Hikvision Next) are now
+proposed for v2 adoption with revision-scoped CI observations. All other
+profiles remain v1. Consumer profile adoption and defaults/mirror
+synchronization remain separate reviewed changes. Existing mandatory checks and
 publication rules remain unchanged.
 
 See [CI dependency inspection and evidence](NIKAS_CI_DEPENDENCY_INSPECTION.md)
@@ -25,6 +27,7 @@ for the v2 declaration, retained evidence, scope, limitations and migration.
 | `schemas/nikas_repository_contract.schema.json` | Factual profile format |
 | `scripts/nikas_repository_contract.py` | Canonical baseline validation, profile validation and strict inspection |
 | `deployments/repository-contracts/*.json` | Source revision, active delivery, observed standard and open evidence for each repository |
+| `deployments/repository-contract-evidence/*.json` | Reviewed normalized CI observations for matching v2 profiles; raw evidence retained separately |
 | `scripts/checkout_nikas_contract_snapshots.py` | Public Git snapshots at the exact profile revisions |
 | `.github/workflows/repository-checks.yml` (`nikas-contract-toolkit` job) | Inspector regression tests and profile-schema checks |
 | `.github/workflows/nikas-fleet-inspection.yml` | Manually invoked strict inspection with retained JSON/Markdown results |
@@ -69,6 +72,7 @@ python scripts/checkout_nikas_contract_snapshots.py \
 python scripts/nikas_repository_contract.py fleet \
   --registry deployments/repository-contracts \
   --repos-root /tmp/nikas-snapshots \
+  --ci-evidence-root deployments/repository-contract-evidence \
   --json-output /tmp/nikas-fleet.json \
   --markdown-output /tmp/nikas-fleet.md
 ```

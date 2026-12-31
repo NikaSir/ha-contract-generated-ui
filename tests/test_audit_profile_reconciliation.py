@@ -18,7 +18,7 @@ def finding(profile: dict, finding_id: str) -> dict:
 
 def test_hikvision_profile_tracks_fixed_main_findings() -> None:
     profile = load("ha-hikvision-next.json")
-    assert profile["source_revision"] == "14843d96f51d8e2bedccb3cda32c21b1a1613e63"
+    assert profile["source_revision"] == "43d8a75b6cb68761ce9d39e9fa8d6e9c5c1f9875"
     assert finding(profile, "A02")["status"] == "fixed_pending_verification"
     assert finding(profile, "A13")["status"] == "fixed_pending_verification"
     assert finding(profile, "A14")["status"] == "fixed_pending_verification"
@@ -346,7 +346,7 @@ def test_organization_mirror_profile_tracks_current_main_without_inventing_findi
 
 def test_ha_vless_profile_tracks_document_governance_fix() -> None:
     profile = load("ha-vless-gateway.json")
-    assert profile["source_revision"] == "2195a32a13b85316bf726bb4cf296663f0f24f19"
+    assert profile["source_revision"] == "aa6b94db106b694c946bb48f22c6618d49b51acc"
     assert {item["id"] for item in profile["findings"]} == {"A44", "NAV-1"}
     assert profile["artifacts"][0]["ui_version"] == "1.0.0-beta003"
 
