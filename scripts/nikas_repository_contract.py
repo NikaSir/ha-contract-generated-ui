@@ -23,10 +23,14 @@ from urllib.parse import urlsplit
 
 import jsonschema
 import yaml
+from packaging.requirements import Requirement, InvalidRequirement
+from packaging.specifiers import SpecifierSet, InvalidSpecifier
+from packaging.utils import canonicalize_name
+from packaging.version import Version, InvalidVersion
 
 TOOL_ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = TOOL_ROOT / "schemas/nikas_repository_contract.schema.json"
-TOOL_VERSION = "1.0.2"
+TOOL_VERSION = "1.1.0"
 MAX_BYTES = 16 * 1024 * 1024
 MAX_GRAPH_FILES = 512
 REQUIREMENTS = {
@@ -131,6 +135,8 @@ def load_profile(path: Path) -> dict[str, Any]:
                 compiled = re.compile(binding["pattern"])
                 if compiled.groups != 1 or compiled.groupindex != {"value": 1}:
                     raise InvalidInput("Binding pattern must contain exactly one named group: value")
+        if "ci_dependency_policy" in profile:
+            ci_profile_semantics(profile["ci_dependency_policy"])
         return profile
     except (OSError, json.JSONDecodeError, jsonschema.ValidationError, re.error) as exc:
         raise InvalidInput(f"{path}: {exc}") from exc
@@ -691,19 +697,623 @@ def check_evidence(profile: dict[str, Any], root: Path, hashes: dict[str, str]) 
     return results
 
 
+CI_DEP_IDS = tuple(f"CI-DEP-{number:02d}" for number in range(1, 8))
+FIXTURES = {"pytest-homeassistant-custom-component", "pytest-homeassistant"}
+CI_FAILURES = {"failure", "cancelled", "skipped", "neutral", "timed_out", "action_required"}
+
+
+def ci_profile_semantics(policy: dict[str, Any]) -> None:
+    """Reject ambiguous declarations, not incomplete evidence."""
+    ids = [cell["id"] for cell in policy["cells"]]
+    if len(ids) != len(set(ids)):
+        raise InvalidInput("Duplicate CI dependency matrix cell IDs")
+    if policy["applicability"] != "real_ha" and ids:
+        raise InvalidInput("Only real HA applicability may declare HA matrix cells")
+    try:
+        for entry in policy["runtime_requirements"]:
+            Requirement(entry)
+        if policy["minimum_ha"] is not None:
+            Version(policy["minimum_ha"])
+        for cell in policy["cells"]:
+            Version(cell["ha"])
+            Version(cell["fixture"]["version"])
+            if len({canonicalize_name(Requirement(entry).name) for entry in cell["direct_requirements"]}) != len(cell["direct_requirements"]):
+                raise InvalidInput("Duplicate direct dependency in a CI cell")
+            for entry in cell["direct_requirements"] + cell["manifest_minimum_requirements"]:
+                req = Requirement(entry)
+                if req.marker or req.url:
+                    raise InvalidInput("Cell requirements must be resolved marker-free PEP 508 entries")
+            names = [entry["dependency"] for entry in cell["compatibility"]]
+            if len(names) != len(set(names)):
+                raise InvalidInput("Duplicate compatibility dependency in a CI cell")
+            for entry in cell["compatibility"]:
+                Version(entry["validated_version"])
+                if not str(SpecifierSet(entry["incompatible_range"])):
+                    raise InvalidInput("Compatibility boundary must be nonempty")
+                datetime.strptime(entry["review_date"], "%Y-%m-%d")
+    except (ValueError, InvalidRequirement, InvalidSpecifier, InvalidVersion) as exc:
+        raise InvalidInput(f"Invalid CI dependency declaration: {exc}") from exc
+
+
+def ci_requirements(source: str, python: str) -> dict[str, Requirement] | None:
+    """Recognize plain PEP 508 requirement files only; never resolve or install.
+
+    Includes, editable installs, URLs, extras and non-python_version markers
+    require a future adapter or a separate reviewed source observation.
+    """
+    parsed = {}
+    try:
+        for line in source.splitlines():
+            line = re.split(r"\s+#", line, maxsplit=1)[0].strip()
+            if not line or line.startswith("#"):
+                continue
+            req = Requirement(line)
+            if req.url or req.extras:
+                return None
+            if req.marker:
+                # Small supported grammar; do not evaluate the inspector host's
+                # platform, Python patch, or extra markers in another cell.
+                if not re.fullmatch(r'python_version\s*(?:===|==|!=|<=|>=|<|>)\s*["\']3\.\d+["\']', str(req.marker)):
+                    return None
+                if not req.marker.evaluate({"python_version": python}):
+                    continue
+            name = canonicalize_name(req.name)
+            if name in parsed:
+                return None
+            parsed[name] = req
+    except InvalidRequirement:
+        return None
+    return parsed
+
+
+def ci_req_key(req: Requirement) -> tuple:
+    return canonicalize_name(req.name), str(req.specifier), tuple(sorted(req.extras))
+
+
+def ci_exact(req: Requirement | None, version: str) -> bool:
+    return req is not None and str(req.specifier) == f"=={version}"
+
+
+def ci_read_json(root: Path, relative: str) -> dict[str, Any]:
+    value = json.loads(read_text(root, relative))
+    if not isinstance(value, dict):
+        raise ValueError("JSON object required")
+    return value
+
+
+def ci_report(profile: dict[str, Any], root: Path, evidence_root: Path | None,
+              subjects: set[str]) -> tuple[dict[str, Any] | None, str]:
+    """Read an explicitly retained, digest-pinned report outside consumer code.
+
+    This authenticates neither GitHub nor the report producer. The reviewed
+    canonical profile and evidence acquisition are the external trust boundary.
+    """
+    reference = profile["ci_dependency_policy"].get("evidence")
+    if reference is None or evidence_root is None:
+        return None, "No retained evidence report supplied"
+    try:
+        path = local_path(evidence_root, reference["path"])
+        if digest(path) != reference["sha256"]:
+            return None, "Retained evidence digest mismatch"
+        report = ci_read_json(evidence_root, reference["path"])
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator({"$ref": "#/$defs/ciReport", "$defs": schema["$defs"]},
+                                        format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER).validate(report)
+        if (report["repository"] != profile["repository"]
+                or report["source_revision"] != profile["source_revision"]):
+            return None, "Retained evidence repository or revision mismatch"
+        if not subjects.issubset(report["subject_files"]):
+            return None, "Retained evidence does not cover all declared source inputs"
+        for relative, expected in report["subject_files"].items():
+            if (git_value(root, "ls-files", "--error-unmatch", "--", relative) is None
+                    or digest(local_path(root, relative)) != expected):
+                return None, "Retained evidence subject is untracked or differs"
+        for key, field in (("cells", "id"), ("jobs", "context")):
+            values = [entry[field] for entry in report[key]]
+            if len(values) != len(set(values)):
+                return None, "Ambiguous duplicate observation"
+        for entry in report["cells"]:
+            for version in entry.get("resolved", {}).values():
+                Version(version)
+        for entry in report["cells"] + report["jobs"]:
+            if entry["source_revision"] != profile["source_revision"]:
+                return None, "Observed job revision mismatch"
+        return report, "Digest-pinned recorded observations (not executed or live-authenticated)"
+    except (OSError, UnicodeError, ValueError, jsonschema.ValidationError):
+        return None, "Retained evidence unavailable, unsafe or malformed"
+
+
+def ci_lock_versions(source: str) -> dict[str, str] | None:
+    """Recognize an exact SHA-256 hashed pip lock, not a freeze or partial pin."""
+    result = {}
+    for line in source.replace("\\\n", " ").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        match = re.fullmatch(r"([A-Za-z0-9_.-]+)==([^\s]+)(?:\s+--hash=sha256:[0-9a-f]{64})+", line)
+        if not match:
+            return None
+        name, version = canonicalize_name(match[1]), match[2]
+        if name in result or "*" in version:
+            return None
+        result[name] = version
+    return result or None
+
+
+def check_ci_dependencies(profile: dict[str, Any], root: Path,
+                          evidence_root: Path | None = None) -> list[dict[str, Any]]:
+    """Offline evidence checks for Repository Contract 1.1 §9.1."""
+    policy = profile.get("ci_dependency_policy")
+    def common(status: str, detail: str):
+        return [_result(rule, status, detail) for rule in CI_DEP_IDS]
+    if policy is None:
+        return common("not_verified", "Legacy profile has no CI dependency declaration")
+    if (git_value(root, "rev-parse", "HEAD") != profile["source_revision"]
+            or git_value(root, "status", "--porcelain", "--untracked-files=no") != ""):
+        return common("not_verified", "Dependency inspection requires the clean pinned source revision")
+    origin = next((r for r in check_identity(profile, root) if r["requirement"] == "repository_identity"), {})
+    if origin.get("status") != "pass":
+        return common("not_verified", "Dependency inspection repository identity is not verified")
+    manifests = list(root.glob("custom_components/*/manifest.json"))
+    if policy["applicability"] == "not_applicable":
+        if profile["kind"] == "ha_integration" or manifests:
+            return common("fail", "An observed HA integration cannot waive dependency policy")
+        return common("not_applicable", policy["reason"])
+    if policy["applicability"] != "real_ha" or not policy["cells"]:
+        return common("not_verified", "Real HA functional test coverage absent or not established: " + policy["reason"])
+    notes = {rule: [] for rule in CI_DEP_IDS}
+    def add(number, status, detail):
+        notes[CI_DEP_IDS[number-1]].append((status, detail))
+    def unknown(number, detail): add(number, "not_verified", detail)
+    def fail(number, detail): add(number, "fail", detail)
+    def observe(number, conclusion, detail):
+        if conclusion in CI_FAILURES:
+            fail(number, detail + ": " + conclusion)
+        elif conclusion != "success":
+            unknown(number, detail + ": no successful observation")
+    subjects = {cell["workflow_path"] for cell in policy["cells"]}
+    subjects.update(path for cell in policy["cells"] for path in cell["requirements_paths"])
+    subjects.update(cell["lock_path"] for cell in policy["cells"] if "lock_path" in cell)
+    workflow_paths = sorted(set((root / ".github/workflows").glob("*.yml")) | set((root / ".github/workflows").glob("*.yaml")))
+    subjects.update(path.relative_to(root).as_posix() for path in workflow_paths)
+    for path in (profile.get("manifest_path"), "hacs.json", ".github/dependabot.yml", ".github/dependabot.yaml"):
+        if path and local_path(root, path).is_file():
+            subjects.add(path)
+    try:
+        runtime = ci_read_json(root, profile["manifest_path"]).get("requirements", []) if profile.get("manifest_path") else []
+        if not isinstance(runtime, list) or not all(isinstance(item, str) for item in runtime):
+            raise ValueError("Invalid manifest runtime requirements")
+        if sorted(runtime) != sorted(policy["runtime_requirements"]):
+            fail(1, "Runtime manifest requirements differ from declaration")
+        runtime_names = {canonicalize_name(Requirement(req).name) for req in runtime}
+        if FIXTURES & runtime_names:
+            fail(1, "HA pytest fixture is an integration runtime requirement")
+    except (OSError, ValueError, InvalidRequirement):
+        runtime, runtime_names = [], set()
+        unknown(1, "Manifest requirements unreadable or unsupported")
+    try:
+        actual_minimum = ci_read_json(root, "hacs.json").get("homeassistant")
+    except (OSError, ValueError):
+        actual_minimum = None
+    if actual_minimum is not None and actual_minimum != policy["minimum_ha"]:
+        fail(2, "HACS minimum conflicts with declaration")
+    if actual_minimum is None or policy["minimum_ha"] is None:
+        unknown(2, "No corroborated declared HA minimum")
+    elif not any("minimum" in cell["roles"] and cell["ha"] == actual_minimum for cell in policy["cells"]):
+        unknown(2, "Minimum HA functional cell absent")
+    if not any("current" in cell["roles"] for cell in policy["cells"]):
+        unknown(2, "Current validated environment absent")
+    if any(git_value(root, "ls-files", "--error-unmatch", "--", path) is None for path in subjects):
+        return common("not_verified", "Declared dependency-policy source inputs are missing or untracked")
+    report, evidence_note = ci_report(profile, root, evidence_root, subjects)
+    observations = {item["id"]: item for item in report["cells"]} if report else {}
+    if report and set(observations) - {cell["id"] for cell in policy["cells"]}:
+        fail(2, "Retained evidence contains undeclared HA cells")
+    try:
+        dep_paths = [path for path in (".github/dependabot.yml", ".github/dependabot.yaml") if local_path(root, path).exists()]
+        if len(dep_paths) > 1:
+            raise ValueError("Ambiguous Dependabot declarations")
+        dependabot = yaml.safe_load(read_text(root, dep_paths[0])) if dep_paths else {"updates": []}
+        if not isinstance(dependabot, dict) or not isinstance(dependabot.get("updates"), list):
+            raise ValueError("Unsupported Dependabot configuration")
+        ecosystems = [entry for entry in dependabot["updates"] if isinstance(entry, dict)
+                      and entry.get("package-ecosystem") in {"pip", "uv"}]
+        for entry in ecosystems:
+            if not isinstance(entry.get("ignore", []), list) or not all(isinstance(rule, dict) for rule in entry.get("ignore", [])):
+                raise ValueError("Unsupported Dependabot ignore rules")
+            for rule in entry.get("ignore", []):
+                if not all(isinstance(rule.get(key, []), list) and all(isinstance(value, str) for value in rule.get(key, [])) for key in ("versions", "update-types")):
+                    raise ValueError("Unsupported Dependabot ignore versions/update-types")
+            if entry.get("allow") or entry.get("open-pull-requests-limit") == 0:
+                unknown(3, "Routine update scope or disabled version proposals require review")
+            if any(rule.get("dependency-name") == "*" for rule in entry.get("ignore", []) if isinstance(rule, dict)):
+                fail(3, "Global Python dependency ignore")
+    except (OSError, ValueError, yaml.YAMLError, TypeError):
+        ecosystems = None
+        unknown(3, "Dependabot configuration unavailable or unsupported")
+
+    workflows = {}
+    for path in workflow_paths:
+        relative = path.relative_to(root).as_posix()
+        try:
+            wf = yaml.safe_load(read_text(root, relative))
+            if not isinstance(wf, dict) or not isinstance(wf.get("jobs"), dict):
+                raise ValueError("Missing jobs")
+            workflows[relative] = wf["jobs"]
+        except (OSError, ValueError, yaml.YAMLError):
+            unknown(5, "Workflow unreadable: " + relative)
+    declared_matrix = {}
+    for cell in policy["cells"]:
+        prefix = cell["id"] + ": "
+        observation = observations.get(cell["id"], {})
+        fixture = cell["fixture"]
+        required = {}
+        recognized = True
+        for path in cell["requirements_paths"]:
+            try:
+                parsed = ci_requirements(read_text(root, path), cell["python"])
+            except (OSError, ValueError):
+                parsed = None
+            if parsed is None or set(required) & set(parsed):
+                recognized = False
+                break
+            required.update(parsed)
+        if not recognized:
+            unknown(1, prefix + "requirements format or source cannot be evaluated")
+            unknown(2, prefix + "effective source pins cannot be evaluated")
+        else:
+            if {ci_req_key(req) for req in required.values()} != {ci_req_key(Requirement(req)) for req in cell["direct_requirements"]}:
+                fail(2, prefix + "active direct requirements differ from declaration")
+            if set(required) & FIXTURES != {fixture["name"]} or not ci_exact(required.get(fixture["name"]), fixture["version"]):
+                fail(2, prefix + "fixture must be one exact, mutually exclusive version")
+                if len(set(required) & FIXTURES) > 1:
+                    fail(6, prefix + "overlapping fixture frameworks")
+            if "homeassistant" in required and not ci_exact(required["homeassistant"], cell["ha"]):
+                fail(2, prefix + "HA direct version not exact or differs")
+        if ecosystems:
+            fixture_update_types = {"version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"}
+            fixture_ignores = [rule for entry in ecosystems for rule in entry.get("ignore", []) if isinstance(rule, dict)
+                               and entry.get("directory") == "/"
+                               and canonicalize_name(str(rule.get("dependency-name", ""))) == fixture["name"]]
+            if not any(fixture_update_types.issubset(rule.get("update-types", [])) for rule in fixture_ignores):
+                unknown(3, prefix + "Coordinated fixture updates in Dependabot not established")
+        for constraint in cell["compatibility"]:
+            name, version = constraint["dependency"], constraint["validated_version"]
+            boundary = SpecifierSet(constraint["incompatible_range"])
+            if Version(version) in boundary:
+                fail(3, prefix + name + " validated version is inside incompatible range")
+            if recognized and not ci_exact(required.get(name), version):
+                fail(3, prefix + name + " compatibility pin missing or differs in this cell")
+            if name in runtime_names:
+                unknown(1, prefix + name + " compatibility pin overlaps runtime; independent purpose required")
+            if ecosystems:
+                scope = constraint.get("dependabot")
+                matched = [entry for entry in ecosystems if scope and entry.get("package-ecosystem") == scope["ecosystem"]
+                           and entry.get("directory") == scope["directory"]]
+                if not matched:
+                    unknown(3, prefix + name + " Dependabot scope not established")
+                else:
+                    try:
+                        ignores = [rule for entry in matched for rule in entry.get("ignore", []) if isinstance(rule, dict)
+                                   and canonicalize_name(str(rule.get("dependency-name", ""))) == name]
+                        if not any(str(SpecifierSet(item)) == str(boundary) for rule in ignores for item in rule.get("versions", [])):
+                            fail(3, prefix + name + " declared incompatible range missing from scoped Dependabot rules")
+                    except (ValueError, TypeError):
+                        unknown(3, prefix + name + " unsupported Dependabot version rule")
+        # A known compatibility pin active in another cell must have its own
+        # reviewed scope there; an unconditional legacy pin cannot leak.
+        scoped_names = {entry["dependency"] for entry in cell["compatibility"]}
+        for other in policy["cells"]:
+            for constraint in other["compatibility"]:
+                name = constraint["dependency"]
+                if recognized and name in required and ci_exact(required[name], constraint["validated_version"]) and name not in scoped_names:
+                    fail(3, prefix + name + " compatibility pin leaks from another cell")
+        job = workflows.get(cell["workflow_path"], {}).get(cell["job_id"])
+        matrix_key = (cell["workflow_path"], cell["job_id"])
+        declared_matrix.setdefault(matrix_key, []).append(cell["python"])
+        if not isinstance(job, dict) or not isinstance(job.get("steps"), list):
+            unknown(2, prefix + "declared matrix job unavailable")
+            unknown(5, prefix + "declared checks unavailable")
+            job = {}
+        elif job.get("runs-on") != cell["runner"]:
+            unknown(2, prefix + "runner differs or is dynamic")
+        steps = [step for step in job.get("steps", []) if isinstance(step, dict)]
+        named = {step["name"]: step for step in steps if isinstance(step.get("name"), str)}
+        setup = [step.get("with", {}).get("python-version") for step in steps
+                 if str(step.get("uses", "")).startswith("actions/setup-python@") and isinstance(step.get("with"), dict)]
+        cfg = job.get("strategy", {})
+        matrix = cfg.get("matrix", {}) if isinstance(cfg, dict) else {}
+        if matrix:
+            if not isinstance(matrix, dict) or set(matrix) != {"python-version"} or setup != ["${{ matrix.python-version }}"]:
+                unknown(2, prefix + "complex or unsupported matrix")
+        elif setup != [cell["python"]]:
+            unknown(2, prefix + "literal Python setup not corroborated")
+        checks = cell["checks"]
+        expected_checks = {"policy", "negative", "pip_check", "smoke", "functional"}
+        if set(checks) != expected_checks:
+            unknown(5, prefix + "Required checks not fully declared")
+            if "pip_check" not in checks:
+                unknown(4, prefix + "Resolver check not declared")
+            if "negative" not in checks:
+                unknown(3, prefix + "Negative compatibility check not declared")
+        if set(checks) != expected_checks or any(list(step.get("name") for step in steps).count(name) != 1 for name in checks.values()):
+            unknown(5, prefix + "check step missing or ambiguous")
+        else:
+            indices = {key: steps.index(named[name]) for key, name in checks.items()}
+            if not all(indices[key] < indices["functional"] for key in ("policy", "negative", "pip_check", "smoke")):
+                fail(5, prefix + "required policy/API/resolver checks must precede functional tests")
+            if any(named[name].get("continue-on-error") for name in checks.values()) or job.get("continue-on-error"):
+                fail(5, prefix + "mandatory check can suppress failure")
+            pip_command = named[checks["pip_check"]].get("run", "")
+            if not isinstance(pip_command, str) or not any(
+                line.strip() in {"python -m pip check", "python3 -m pip check", "pip check"}
+                for line in pip_command.splitlines()
+            ):
+                unknown(4, prefix + "literal resolver check or independently verified equivalent absent")
+            # A recognized later pip install/override invalidates the previous
+            # resolver check. Dynamic shell/reusable actions require review.
+            for step in steps[indices["pip_check"] + 1:]:
+                run = step.get("run", "")
+                if isinstance(run, str) and any(re.match(r"^\s*(?:(?:python|python3)\s+-m\s+)?pip\s+install\b", line) for line in run.splitlines()):
+                    fail(4, prefix + "later pip installation occurs after declared resolver check")
+            if any(not isinstance(named[name].get("run"), str) for name in checks.values()):
+                unknown(5, prefix + "indirect check steps need reviewed adapter")
+            if any(named[name].get("if") for name in checks.values()) or job.get("if"):
+                unknown(5, prefix + "conditional mandatory checks require cell-specific review")
+        if not observation:
+            for number in (2, 3, 4, 5, 6):
+                unknown(number, prefix + evidence_note if not report else prefix + "no recorded cell observation")
+            continue
+        observe(5, observation["conclusion"], prefix + "matrix job")
+        resolved = observation.get("resolved", {})
+        if not resolved or not observation.get("metadata_requires"):
+            unknown(2, prefix + "resolved versions or package metadata missing")
+        else:
+            for name, version in (("homeassistant", cell["ha"]), (fixture["name"], fixture["version"])):
+                if name not in resolved:
+                    unknown(2, prefix + name + " effective version missing")
+                elif resolved[name] != version:
+                    fail(2, prefix + name + " effective version differs")
+            if (FIXTURES - {fixture["name"]}) & resolved.keys():
+                fail(6, prefix + "overlapping fixture frameworks installed")
+            overrides = {}
+            for entry in cell["manifest_minimum_requirements"]:
+                req = Requirement(entry)
+                name = canonicalize_name(req.name)
+                matches = [Requirement(r) for r in runtime if canonicalize_name(Requirement(r).name) == name]
+                allowed = {spec.version for r in matches for spec in r.specifier if spec.operator == ">="}
+                if "minimum" not in cell["roles"] or not any(ci_exact(req, version) for version in allowed):
+                    fail(2, prefix + name + " unsubstantiated manifest minimum override")
+                else:
+                    overrides[name] = req
+            if recognized:
+                for name, original in required.items():
+                    req = overrides.get(name, original)
+                    if name not in resolved:
+                        unknown(2, prefix + name + " not present in resolved graph")
+                    elif not req.specifier.contains(resolved[name], prereleases=True):
+                        fail(2, prefix + name + " violates direct requirement")
+            for constraint in cell["compatibility"]:
+                name = constraint["dependency"]
+                if name not in resolved:
+                    unknown(3, prefix + name + " effective version missing")
+                elif resolved[name] != constraint["validated_version"] or SpecifierSet(constraint["incompatible_range"]).contains(resolved[name], prereleases=True):
+                    fail(3, prefix + name + " effective version violates reviewed pin/boundary")
+            try:
+                for package in ("homeassistant", fixture["name"]):
+                    if package not in observation["metadata_requires"]:
+                        unknown(2, prefix + package + " metadata missing")
+                # Check applicable HA/fixture metadata requirements against the
+                # resolved graph; unsupported markers never use the host state.
+                for package in ("homeassistant", fixture["name"]):
+                    for text in observation["metadata_requires"].get(package, []):
+                        req = Requirement(text)
+                        if req.marker:
+                            marker = str(req.marker)
+                            if re.fullmatch(r'python_version\s*(?:===|==|!=|<=|>=|<|>)\s*["\']3\.\d+["\']', marker):
+                                if not req.marker.evaluate({"python_version": cell["python"]}):
+                                    continue
+                            elif re.fullmatch(r'extra\s*==\s*["\'][^"\']+["\']', marker):
+                                # Optional extras are not selected by the supported
+                                # requirements adapter (extras are unverified).
+                                continue
+                            else:
+                                unknown(4, prefix + package + " metadata marker requires target environment adapter")
+                                continue
+                        name = canonicalize_name(req.name)
+                        if req.url or req.extras:
+                            unknown(4, prefix + name + " metadata URL/extras require review")
+                        elif name not in resolved:
+                            unknown(4, prefix + name + " metadata requirement missing in graph")
+                        elif not req.specifier.contains(resolved[name], prereleases=True):
+                            fail(4, prefix + name + " resolved version violates " + package + " metadata")
+                for req in runtime:
+                    requirement = Requirement(req)
+                    name = canonicalize_name(requirement.name)
+                    if requirement.marker or requirement.url:
+                        unknown(4, prefix + name + " runtime marker/URL requires review")
+                    elif name not in resolved:
+                        unknown(4, prefix + name + " runtime dependency missing in graph")
+                    elif not requirement.specifier.contains(resolved[name], prereleases=True):
+                        fail(4, prefix + name + " violates manifest dependency constraint")
+                fixture_ha_metadata = False
+                for text in observation["metadata_requires"].get(fixture["name"], []):
+                    req = Requirement(text)
+                    if canonicalize_name(req.name) == "homeassistant" and not req.marker:
+                        fixture_ha_metadata = True
+                        if not req.specifier.contains(cell["ha"], prereleases=True):
+                            fail(2, prefix + "fixture package metadata is incompatible with HA")
+                if "homeassistant" not in required and not fixture_ha_metadata:
+                    unknown(2, prefix + "HA version is not bound by direct pin or fixture metadata")
+            except (ValueError, InvalidRequirement):
+                unknown(2, prefix + "unsupported package metadata")
+        if not str(observation.get("python", "")).startswith(cell["python"] + ".") or observation.get("runner") != cell["runner"]:
+            unknown(2, prefix + "effective Python or runner not corroborated")
+            if observation.get("python") and not str(observation["python"]).startswith(cell["python"] + "."):
+                fail(2, prefix + "effective Python differs")
+        if set(cell["platform_prerequisites"]) != set(observation.get("platform_prerequisites", [])):
+            unknown(2, prefix + "native/system prerequisites not corroborated")
+        if "minimum" in cell["roles"]:
+            if set(cell["manifest_minimum_requirements"]) != set(observation.get("manifest_minimum_requirements", [])):
+                unknown(2, prefix + "manifest-minimum test evidence differs")
+            for requirement in runtime:
+                req = Requirement(requirement)
+                lower = [spec.version for spec in req.specifier if spec.operator == ">="]
+                if lower and not all(f"{req.name}=={v}" in cell["manifest_minimum_requirements"] for v in lower):
+                    unknown(2, prefix + "manifest minimum dependency not exercised")
+        for key in sorted(expected_checks):
+            observe(4 if key == "pip_check" else 5, observation.get("checks", {}).get(checks.get(key)), prefix + key)
+        observe(3, observation.get("checks", {}).get(checks.get("negative")), prefix + "negative constraint test")
+        test = observation.get("tests")
+        if not test or not test["passed"]:
+            unknown(5, prefix + "positive test count unavailable")
+        if test and test["failed"]:
+            fail(5, prefix + "functional tests failed")
+        if test:
+            for skip in test["skips"]:
+                covered = observations.get(skip["covering_cell"], {})
+                if (skip.get("category") not in {"capability", "version"} or skip["covering_cell"] == cell["id"]
+                        or covered.get("conclusion") != "success" or skip["test"] not in covered.get("tests", {}).get("executed", [])) :
+                    unknown(5, prefix + "skip lacks another successful covering cell")
+
+        clean = observation.get("clean_install")
+        if not clean or not observation.get("installer") or not observation.get("platform"):
+            unknown(4, prefix + "clean install/runner/installer evidence missing")
+        else:
+            observe(4, clean["conclusion"], prefix + "clean install")
+            graph_hash = hashlib.sha256(json.dumps({"resolved": resolved, "metadata_requires": observation.get("metadata_requires", {})},
+                                                  sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            if (clean["graph_sha256"] != graph_hash or clean["step"] not in named
+                    or clean["command"] not in str(named[clean["step"]].get("run", ""))):
+                unknown(4, prefix + "resolved graph or install step not bound")
+            elif checks.get("pip_check") in named and steps.index(named[clean["step"]]) >= steps.index(named[checks["pip_check"]]):
+                fail(4, prefix + "resolver check occurs before final installation")
+        lock = observation.get("lock_install")
+        try:
+            lock_path = cell.get("lock_path")
+            if not lock_path or not lock:
+                raise ValueError("No hashed lock")
+            locked = ci_lock_versions(read_text(root, lock_path))
+            if locked is None or locked != resolved or digest(local_path(root, lock_path)) != lock["lock_sha256"] or "--require-hashes" not in shlex.split(lock["command"]) or lock["step"] not in named or lock["command"] not in str(named[lock["step"]].get("run", "")):
+                raise ValueError("No full matching hashed lock installation")
+            observe(4, lock["conclusion"], prefix + "hash-verified lock installation")
+            if checks.get("pip_check") in named and steps.index(named[lock["step"]]) >= steps.index(named[checks["pip_check"]]):
+                fail(4, prefix + "resolver check occurs before final lock installation")
+        except (OSError, ValueError):
+            unknown(4, prefix + "full reproducible hash-verified lock not demonstrated")
+        if not observation.get("review"):
+            unknown(3, prefix + "dependency/security review evidence missing")
+            unknown(4, prefix + "resolved drift/runner/action review evidence missing")
+
+    for (workflow, job_id), declared in declared_matrix.items():
+        job = workflows.get(workflow, {}).get(job_id, {})
+        strategy = job.get("strategy", {}) if isinstance(job, dict) else {}
+        matrix = strategy.get("matrix", {}) if isinstance(strategy, dict) else {}
+        if isinstance(matrix, dict) and set(matrix) == {"python-version"} and isinstance(matrix["python-version"], list):
+            if sorted(str(value) for value in matrix["python-version"]) != sorted(declared):
+                fail(2, "Declared cells differ from observed simple Python matrix")
+        elif not matrix and len(declared) != 1:
+            fail(2, "Multiple declarations for a non-matrix job")
+    # All pre-existing required contexts plus applicable HACS/Hassfest and
+    # aggregate gate are checked against captured exact-SHA job observations.
+    contexts = set(profile.get("existing_required_checks", []))
+    all_jobs = [(key, job) for workflow in workflows.values() for key, job in workflow.items() if isinstance(job, dict)]
+    for target in ("hacs", "hassfest"):
+        matches = {str(job.get("name", key)) for key, job in all_jobs if target in (key + " " + str(job.get("name", ""))).lower()}
+        if not matches:
+            unknown(5, "Applicable " + target + " job not identified")
+        contexts.update(matches)
+    gates = set()
+    for workflow, workflow_jobs in workflows.items():
+        for key, job in workflow_jobs.items():
+            if not isinstance(job, dict) or not (key == "validate" or "gate" in key):
+                continue
+            if "always()" not in str(job.get("if", "")) or not job.get("needs"):
+                fail(5, "Recognized aggregate gate can be skipped: " + workflow + "/" + key)
+                continue
+            gates.add(str(job.get("name", key)))
+            needs = job["needs"] if isinstance(job["needs"], list) else [job["needs"]]
+            relevant_cells = {cell["job_id"] for cell in policy["cells"] if cell["workflow_path"] == workflow}
+            relevant_validation = {job_id for job_id, item in workflow_jobs.items()
+                                   if isinstance(item, dict) and any(t in (job_id + " " + str(item.get("name", ""))).lower()
+                                                                     for t in ("hacs", "hassfest"))}
+            if not (relevant_cells | relevant_validation).issubset(needs):
+                fail(5, "Aggregate gate omits declared HA matrix or validation jobs")
+            steps = job.get("steps", [])
+            if (job.get("continue-on-error") or not isinstance(steps, list) or not steps
+                    or any(isinstance(step, dict) and step.get("continue-on-error") for step in steps)):
+                fail(5, "Aggregate gate empty or permits failure suppression")
+    if not gates:
+        unknown(5, "Fail-closed aggregate gate not identified")
+    contexts.update(gates)
+    jobs = {job["context"]: job for job in report["jobs"]} if report else {}
+    for context in sorted(contexts):
+        observe(5, jobs.get(context, {}).get("conclusion"), "Required context " + context)
+    # A recorded review does not itself prove the live settings. Keep the
+    # independent legacy required_ci result unchanged.
+    migration = report.get("migration") if report else None
+    if not migration:
+        unknown(6, "Baseline/candidate migration and required-context readback evidence absent")
+    else:
+        observe(6, migration["baseline_conclusion"], "Prior validated baseline")
+        if migration["baseline_revision"] == profile["source_revision"]:
+            unknown(6, "Baseline and candidate revisions are identical")
+        if migration["phase"] == "merged":
+            main_run = migration.get("main_run", {})
+            if main_run.get("source_revision") != profile["source_revision"]:
+                unknown(6, "Post-merge main evidence does not match inspected revision")
+            else:
+                observe(6, main_run.get("conclusion"), "Main CI")
+    if not report or not policy.get("adoption_review") or report.get("adoption_review") != policy.get("adoption_review"):
+        unknown(7, "Reviewed adoption and revision-scoped retained evidence not established")
+    security = report.get("security_review") if report else None
+    if not security:
+        unknown(3, "Security-alert settings and routine update policy require independent readback")
+    else:
+        for field in ("alerts_enabled", "security_updates_enabled", "routine_updates_preserved",
+                      "relevant_alerts_reviewed", "mitigations_reviewed"):
+            if not security[field]:
+                fail(3, "Recorded security/dependency review failed: " + field)
+    gate = report.get("gate_review") if report else None
+    if not gate:
+        unknown(5, "Full gate semantics, fixture authenticity and scenario coverage require independent review")
+    else:
+        if not contexts.issubset(gate["required_contexts"]):
+            unknown(5, "Required context readback is incomplete")
+        if not {"failure", "cancelled", "skipped", "neutral", "missing"}.issubset(gate["negative_gate_cases"]):
+            unknown(5, "Fail-closed negative gate cases not established")
+        for field in ("real_apis_no_shims", "all_scenarios_covered", "all_mandatory_jobs_preserved"):
+            if not gate[field]:
+                fail(5, "Recorded gate/scenario review failed: " + field)
+    # Controlled acceptance depends on the underlying environment/check results.
+    for number in (2, 3, 4, 5):
+        if notes[CI_DEP_IDS[number-1]]:
+            unknown(6, f"CI-DEP-{number:02d} has unresolved observations")
+    if any(notes[rule] for rule in CI_DEP_IDS[:6]):
+        unknown(7, "Applicable dependency-policy gaps remain")
+    results = []
+    for rule in CI_DEP_IDS:
+        findings = notes[rule]
+        status = "fail" if any(s == "fail" for s, _ in findings) else "not_verified" if findings else "pass"
+        results.append(_result(rule, status, "; ".join(detail for _, detail in findings) or "Declared and observed facts checked within offline inspection scope",
+                               observations=[{"status": s, "detail": detail} for s, detail in findings]))
+    return results
+
+
 def aggregate(results: list[dict[str, Any]]) -> str:
     statuses = {item["status"] for item in results}
     return "fail" if "fail" in statuses else "not_verified" if "not_verified" in statuses else "pass"
 
 
 def validate_repository(profile: dict[str, Any], root: Path,
-                        baseline: dict[str, Any] | None = None) -> dict[str, Any]:
+                        baseline: dict[str, Any] | None = None,
+                        evidence_root: Path | None = None) -> dict[str, Any]:
     if baseline is None:
         baseline = load_standard_baseline()
     root = root.resolve()
     if not root.is_dir():
         return {"repository": profile["repository"], "source_revision": profile["source_revision"], "status": "not_verified", "policy": baseline,
-                "requirements": [_result("repository_available", "not_verified", "Repository checkout is missing")], "artifacts": []}
+                "requirements": [_result("repository_available", "not_verified", "Repository checkout is missing"), *[_result(rule, "not_verified", "Repository checkout is missing") for rule in CI_DEP_IDS]], "artifacts": []}
     results = check_identity(profile, root)
     graphs, hashes = [], {}
     for artifact in profile["artifacts"]:
@@ -727,6 +1337,7 @@ def validate_repository(profile: dict[str, Any], root: Path,
     results.extend(check_standards(profile, root, baseline))
     results.extend(check_publication(profile, root))
     results.extend(check_evidence(profile, root, hashes))
+    results.extend(check_ci_dependencies(profile, root, evidence_root))
     for finding in profile["findings"]:
         results.append(_result(finding["requirement"], "fail" if finding["status"] == "open" else "not_verified",
                                finding["note"], finding=finding["id"]))
@@ -769,6 +1380,8 @@ def main(argv: list[str] | None = None) -> int:
         child = subparsers.add_parser(name)
         child.add_argument("--json-output")
         child.add_argument("--markdown-output")
+        if name in {"validate", "fleet"}:
+            child.add_argument("--ci-evidence-root", type=Path, help="Optional reviewed retained CI evidence directory")
         if name in {"schema", "fleet"}:
             child.add_argument("--registry", type=Path, required=True)
         if name == "validate":
@@ -781,7 +1394,7 @@ def main(argv: list[str] | None = None) -> int:
         baseline = load_standard_baseline()
         if args.command == "validate":
             profile = load_profile(args.profile)
-            report = validate_repository(profile, args.root, baseline)
+            report = validate_repository(profile, args.root, baseline, args.ci_evidence_root)
         else:
             paths = sorted(args.registry.glob("*.json"))
             if not paths:
@@ -794,9 +1407,10 @@ def main(argv: list[str] | None = None) -> int:
                 report = {"schema_version": 1, "status": "pass", "scope": "profile schema and canonical baseline only; no product compliance asserted",
                           "profiles": identities}
             else:
-                reports = [validate_repository(profile, args.repos_root / profile["repository"].split("/")[1], baseline) for profile in profiles]
+                reports = [validate_repository(profile, args.repos_root / profile["repository"].split("/")[1], baseline, args.ci_evidence_root) for profile in profiles]
                 report = {"schema_version": 1, "status": aggregate(reports), "repositories": reports}
         report.setdefault("policy", baseline)
+        report["dependency_policy"] = {"contract": "1.1", "requirements": list(CI_DEP_IDS), "profile_versions": [1, 2]}
         write_outputs(report, args)
         print(json.dumps({"status": report["status"], "scope": report.get("scope", "strict compliance")}, ensure_ascii=False))
         return 0 if report["status"] == "pass" else 1

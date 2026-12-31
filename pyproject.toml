@@ -12,6 +12,7 @@ license = "MIT"
 dependencies = [
   "jsonschema>=4.23,<5",
   "PyYAML>=6,<7",
+  "packaging>=24,<27",
 ]
 
 [project.optional-dependencies]
