@@ -1,7 +1,7 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "repository": "NikaSir/ha-hikvision-next",
-  "source_revision": "14843d96f51d8e2bedccb3cda32c21b1a1613e63",
+  "source_revision": "43d8a75b6cb68761ce9d39e9fa8d6e9c5c1f9875",
   "kind": "ha_integration",
   "artifacts": [],
   "domain": "hikvision_next",
@@ -15,7 +15,7 @@
   },
   "publication": {
     "default_branch": "main",
-    "github_releases": false,
+    "github_releases": true,
     "automatic_tags": false
   },
   "existing_required_checks": [
@@ -59,27 +59,33 @@
       "requirement": "repository_checks",
       "status": "pending",
       "paths": [
+        ".github/dependabot.yml",
         ".github/workflows/hacs.yml",
         ".github/workflows/testing.yml",
-        "tests/test_required_ci_gate.py",
+        "custom_components/hikvision_next/manifest.json",
+        "docs/CI_TEST_ENVIRONMENT.md",
+        "docs/RELEASES.md",
+        "hacs.json",
+        "requirements.test.txt",
+        "scripts/check_ci_runtime.py",
         "tests/test_camera.py",
+        "tests/test_ci_dependency_policy.py",
         "tests/test_config_flow.py",
         "tests/test_coordinator.py",
         "tests/test_diagnostics.py",
         "tests/test_init.py",
         "tests/test_isapi.py",
+        "tests/test_migration.py",
         "tests/test_notifications.py",
         "tests/test_pir.py",
-        "tests/test_sensor.py",
-        "tests/test_services.py",
-        "tests/test_switch.py",
-        "requirements.test.txt",
+        "tests/test_required_ci_gate.py",
         "tests/test_runtime_dependencies.py",
+        "tests/test_sensor.py",
         "tests/test_sensor_entity_ids.py",
-        "tests/test_migration.py",
-        "hacs.json"
+        "tests/test_services.py",
+        "tests/test_switch.py"
       ],
-      "note": "Merged PR #4 makes validate an always-running, fail-closed aggregate of repository-checks (pytest) and hassfest in testing.yml. The old standalone Hassfest workflow is removed to keep validate unique; HACS Action remains independently required. Pytest now runs on pushes, PRs, the preserved daily schedule and manual dispatch. The dependency-free regression executes the actual gate and rejects unsuccessful or incomplete results. PR CI passed with 108 tests passed and 1 skipped. Existing A02/A13/A14 coverage remains present; CI is not promoted to production-runtime or device acceptance. Dependency maintenance PR #9 preserves Python 3.12 and adds a required Python 3.14/current Home Assistant matrix leg with compatible coverage and camera test dependencies; its source-filtering regression uses deterministic DNS without weakening rejection assertions. PR #10 updates runtime/test xmltodict to 1.0.4 and integration version to 1.1.8, with an executable installed-dependency/manifest parity check. Both matrix legs, Hassfest and HACS pass; device acceptance remains pending. PR #11 normalizes suggested alarm-server and storage sensor entity IDs before registration, removing the HA 2027.2 deprecation while preserving original unique IDs. Integration 1.1.9 includes regression coverage for valid IDs before registration and pre-existing renamed/user-disabled registry entries across setup/unload/setup. Physical-device acceptance remains pending. Integration 1.1.9. HACS declares Home Assistant 2024.11.0 as its compatibility floor. PR #23 adds V1 to V3 and legacy identifier migration regression coverage. The current matrix tests Python 3.12 and 3.14 and exercises the manifest xmltodict minimum alongside the test pin. The exact revision passed both CI and HACS Action. GitHub run evidence at 14843d96f51d8e2bedccb3cda32c21b1a1613e63: https://github.com/NikaSir/ha-hikvision-next/actions/runs/48005899932, https://github.com/NikaSir/ha-hikvision-next/actions/runs/48005899857. Runtime or device acceptance remains pending."
+      "note": "Merged PR #4 makes validate an always-running, fail-closed aggregate of repository-checks (pytest) and hassfest in testing.yml. The old standalone Hassfest workflow is removed to keep validate unique; HACS Action remains independently required. Pytest now runs on pushes, PRs, the preserved daily schedule and manual dispatch. The dependency-free regression executes the actual gate and rejects unsuccessful or incomplete results. PR CI passed with 108 tests passed and 1 skipped. Existing A02/A13/A14 coverage remains present; CI is not promoted to production-runtime or device acceptance. Dependency maintenance PR #9 preserves Python 3.12 and adds a required Python 3.14/current Home Assistant matrix leg with compatible coverage and camera test dependencies; its source-filtering regression uses deterministic DNS without weakening rejection assertions. PR #10 updates runtime/test xmltodict to 1.0.4 and integration version to 1.1.8, with an executable installed-dependency/manifest parity check. Both matrix legs, Hassfest and HACS pass; device acceptance remains pending. PR #11 normalizes suggested alarm-server and storage sensor entity IDs before registration, removing the HA 2027.2 deprecation while preserving original unique IDs. Integration 1.1.9 includes regression coverage for valid IDs before registration and pre-existing renamed/user-disabled registry entries across setup/unload/setup. Physical-device acceptance remains pending. Integration 1.1.9. HACS declares Home Assistant 2024.11.0 as its compatibility floor. PR #23 adds V1 to V3 and legacy identifier migration regression coverage. The current matrix tests Python 3.12 and 3.14 and exercises the manifest xmltodict minimum alongside the test pin. The exact revision passed both CI and HACS Action. GitHub run evidence at 14843d96f51d8e2bedccb3cda32c21b1a1613e63: https://github.com/NikaSir/ha-hikvision-next/actions/runs/48005899932, https://github.com/NikaSir/ha-hikvision-next/actions/runs/48005899857. Runtime or device acceptance remains pending. Merged pilot PR #30 at 5447fb17d596e5e9ce8e20257f6fec2feb31633c; exact main CI succeeded. Independence of full dependency-policy adoption and live device acceptance is preserved. Merged stage 1 PR #31; post-merge main CI succeeded at exact checkout 43d8a75b6cb68761ce9d39e9fa8d6e9c5c1f9875; full dependency-policy adoption and live device acceptance remain pending."
     },
     {
       "requirement": "device_acceptance",
@@ -113,5 +119,137 @@
       "status": "fixed_pending_verification",
       "note": "Pytest previously ran only on PRs and was outside the ruleset-required validate context. Merged PR #4 makes validate depend on repository-checks and hassfest, accepting only successful results, and adds post-merge test coverage on push. Required contexts remain HACS Action + validate. Ongoing governance verification and live Hikvision/Home Assistant acceptance remain pending; the later dependency maintenance in PR #10 declares integration 1.1.8 with xmltodict 1.0.4, without claiming device acceptance."
     }
-  ]
+  ],
+  "ci_dependency_policy": {
+    "applicability": "real_ha",
+    "reason": "Stage 1 merged main: real Home Assistant fixture and functional tests at the exact checkout SHA. Full CI-DEP adoption and live device acceptance remain separate.",
+    "runtime_requirements": [
+      "xmltodict>=1.0.4",
+      "requests-toolbelt==1.0.0"
+    ],
+    "minimum_ha": "2024.11.0",
+    "cells": [
+      {
+        "id": "minimum-312",
+        "roles": [
+          "minimum"
+        ],
+        "python": "3.12",
+        "ha": "2024.11.0",
+        "fixture": {
+          "name": "pytest-homeassistant-custom-component",
+          "version": "0.13.181"
+        },
+        "runner": "ubuntu-latest",
+        "requirements_paths": [
+          "requirements.test.txt"
+        ],
+        "direct_requirements": [
+          "xmltodict==1.1.1",
+          "requests-toolbelt==1.0.0",
+          "pytest",
+          "pytest-asyncio",
+          "pytest-cov>=4.1.0",
+          "pytest-homeassistant-custom-component==0.13.181",
+          "josepy==1.15.0",
+          "async-timeout",
+          "httpx",
+          "respx",
+          "aiohttp_cors"
+        ],
+        "platform_prerequisites": [],
+        "manifest_minimum_requirements": [
+          "xmltodict==1.0.4"
+        ],
+        "compatibility": [
+          {
+            "dependency": "josepy",
+            "validated_version": "1.15.0",
+            "incompatible_range": ">=2",
+            "reason": "Core 2024.11.0 acme 2.11 still imports josepy.ComparableX509.",
+            "evidence": "https://github.com/NikaSir/ha-hikvision-next/pull/30",
+            "owner": "Repository maintainer (proposed; acceptance pending)",
+            "review_date": "2026-12-30",
+            "removal_condition": "Reviewed HA/fixture migration passes actual API/fixture smoke and full applicable CI.",
+            "dependabot": {
+              "ecosystem": "pip",
+              "directory": "/"
+            }
+          }
+        ],
+        "workflow_path": ".github/workflows/testing.yml",
+        "job_id": "repository-checks",
+        "checks": {
+          "policy": "Check test dependency policy",
+          "negative": "Check test dependency policy",
+          "functional": "Run pytest",
+          "pip_check": "Verify installed dependencies",
+          "smoke": "Verify real HA fixture API"
+        }
+      },
+      {
+        "id": "current-314",
+        "roles": [
+          "current"
+        ],
+        "python": "3.14",
+        "ha": "2026.10.4",
+        "fixture": {
+          "name": "pytest-homeassistant-custom-component",
+          "version": "0.13.375"
+        },
+        "runner": "ubuntu-latest",
+        "requirements_paths": [
+          "requirements.test.txt"
+        ],
+        "direct_requirements": [
+          "xmltodict==1.1.1",
+          "requests-toolbelt==1.0.0",
+          "pytest",
+          "pytest-asyncio",
+          "pytest-cov>=7.1.0",
+          "pytest-homeassistant-custom-component==0.13.375",
+          "habluetooth==9.0.0",
+          "async-timeout",
+          "httpx",
+          "respx",
+          "aiohttp_cors",
+          "PyTurboJPEG==2.6.1"
+        ],
+        "platform_prerequisites": [
+          "libturbojpeg0"
+        ],
+        "manifest_minimum_requirements": [],
+        "compatibility": [
+          {
+            "dependency": "habluetooth",
+            "validated_version": "9.0.0",
+            "incompatible_range": ">=10",
+            "reason": "Legacy fixture patches habluetooth.util.recover_adapter, removed in 10.x.",
+            "evidence": "https://github.com/NikaSir/ha-hikvision-next/pull/30",
+            "owner": "Repository maintainer (proposed; acceptance pending)",
+            "review_date": "2026-12-30",
+            "removal_condition": "Reviewed HA/fixture migration passes actual API/fixture smoke and full applicable CI.",
+            "dependabot": {
+              "ecosystem": "pip",
+              "directory": "/"
+            }
+          }
+        ],
+        "workflow_path": ".github/workflows/testing.yml",
+        "job_id": "repository-checks",
+        "checks": {
+          "policy": "Check test dependency policy",
+          "negative": "Check test dependency policy",
+          "smoke": "Verify real HA fixture API",
+          "functional": "Run pytest",
+          "pip_check": "Verify installed dependencies"
+        }
+      }
+    ],
+    "evidence": {
+      "path": "ha-hikvision-next.json",
+      "sha256": "dc05161b3864c42b47f456f04f72f8ec5a3771f09f95bc450032ac206ed3fa55"
+    }
+  }
 }

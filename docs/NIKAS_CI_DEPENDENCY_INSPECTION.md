@@ -3,7 +3,9 @@
 Authority: Repository Contract v1.1 §9.1. Inspector candidate: 1.1.0.
 The UI/navigation authority, report format v1, existing requirement IDs,
 exit codes, required checks and publication policies are unchanged.
-All 19 pinned inventory profiles remain schema v1 and are not rewritten.
+The initial 1.1.0 toolkit migration left all 19 profiles at schema v1.
+The stage 1 pilot adoption proposes two revision-pinned v2 profiles, while
+the remaining 17 profiles stay unchanged at v1.
 
 ## Scope and trust boundary
 
@@ -77,7 +79,9 @@ python scripts/nikas_repository_contract.py validate \
   --json-output /tmp/inspection.json --markdown-output /tmp/inspection.md
 ```
 
-The same optional evidence directory can be used with fleet. Omit it for
+The same optional evidence directory can be used with fleet. The canonical
+fleet workflow supplies `deployments/repository-contract-evidence` for the
+pilot records; evidence is not taken from a consumer checkout. Omit it for
 source-only inspection. Read each CI-DEP result; strict aggregation still gives
 fail priority over not_verified and never treats not_verified as success.
 
@@ -113,6 +117,43 @@ fleet adoption requires real reviewed records, not the synthetic test data.
   Actual evidence of pip check, graph and hash-locked reproduction at this
   revision is not supplied here. No blanket fleet pins or runtime changes.
 
-Consumer declarations, artifact normalization and updating pinned source profiles
-are follow-up reviewed migrations. The defaults mirror is intentionally not
-updated in this candidate.
+## Stage 1 pilot adoption (2026-12-31)
+
+The follow-up CI-only changes were merged without changing either integration
+runtime or release version. Main observations below are retained independently
+of the trial PR SHA. The two v2 profiles pin these exact main commits.
+
+- [VLESS Gateway #32](https://github.com/NikaSir/ha-vless-gateway/pull/32):
+  main `aa6b94db106b694c946bb48f22c6618d49b51acc`;
+  [main CI 52968334872](https://github.com/NikaSir/ha-vless-gateway/actions/runs/52968334872),
+  all required jobs success.
+- [Hikvision Next #31](https://github.com/NikaSir/ha-hikvision-next/pull/31):
+  main `43d8a75b6cb68761ce9d39e9fa8d6e9c5c1f9875`;
+  [main CI 52968329072](https://github.com/NikaSir/ha-hikvision-next/actions/runs/52968329072)
+  and [HACS 52968328997](https://github.com/NikaSir/ha-hikvision-next/actions/runs/52968328997),
+  all required jobs success.
+
+All three isolated environments completed pip check, actual fixture API smoke
+and functional tests. Python 3.12 Hikvision skipped only the HA child-device
+registry test introduced in HA 2026.9; the same test passed on 3.14. All three
+resolved package maps and metadata maps match the trial CI observations.
+Normalized records are in `deployments/repository-contract-evidence`; they are
+digest-bound to the profiles, not runtime lock files. The raw CI ZIPs were
+downloaded, size-checked and SHA-256 verified; the public source links and
+digests are:
+
+- [vless-ci-python-3.14-environment](https://github.com/NikaSir/ha-vless-gateway/actions/runs/52968334872/artifacts/18330719710):
+  `sha256:2c1d928b34026406a9057cdb2d5c1b8805d85da848c958db4be44ce2c3170fb6`.
+- [hikvision-ci-python-3.14-environment](https://github.com/NikaSir/ha-hikvision-next/actions/runs/52968329072/artifacts/18331382456):
+  `sha256:b7d80b23b0be8e125dca64d2e6ac527b126853bab35ff38b8ef57dc5ec341ac8`.
+- [hikvision-ci-python-3.12-environment](https://github.com/NikaSir/ha-hikvision-next/actions/runs/52968329072/artifacts/18331367556):
+  `sha256:677ac762b5cc839f9b4151a2bd7098989436fa998b7c35ce4787c3c54878ede4`.
+
+CI-DEP-01 passes in both profiles; CI-DEP-02 also passes in Hikvision. VLESS
+has no corroborated declared HA minimum. CI-DEP-03–07 remain not_verified
+because independent security, hash-lock, drift/gate and formal migration/
+adoption evidence is incomplete. Do not equate the green CI or exact graph
+comparison with full policy adoption. Raw artifacts are retained separately;
+the automated fleet inspection reads normalized records only.
+The defaults mirror is unaffected (the schema and inspector are unchanged).
+
